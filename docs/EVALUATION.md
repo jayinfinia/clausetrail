@@ -2,7 +2,7 @@
 
 Clausetrail answers questions about contracts by retrieving passages, asking a model for claims with exact quotes, checking every quote against the source, and running a second support check before anything is shown. This page measures each stage that can be measured without a model on **real contracts**, and gives the harness for the stage that needs one.
 
-All numbers come from `eval/cuad_eval.py` and are stored in `eval/results/`. They are deterministic: rerunning the commands below reproduces them exactly.
+Sections 1 to 5 come from `eval/cuad_eval.py` and are stored in `eval/results/`. Section 0 comes from `benchmarks/`. The model-free quality numbers in both are deterministic. Timings and model answers vary.
 
 ## Dataset
 
@@ -26,7 +26,7 @@ python -m eval.cuad_eval retrieval --cuad .local/cuad/data --split dev     # tun
 
 | Stage | What is measured | Result |
 |---|---|---|
-| Retrieval | Questions where the lawyer-annotated clause reaches the model | **90.2%** (1,244 questions), up from 55.2% at the first measurement |
+| Retrieval | Questions where the lawyer-annotated clause reaches the model, 20,000-character budget | **94.9%** hybrid, 92.9% keyword only, 90.2% previous version |
 | Quote check | Fabricated or altered quotes accepted | **0 of 6,461** |
 | Quote check | Genuine quotes (verbatim or re-wrapped) rejected | **0 of 4,862** |
 | Redaction (rules only) | Injected SSNs, tax IDs, card and account numbers, birth dates caught | **100%** (1,326 values, 13 layouts) |
@@ -35,7 +35,66 @@ python -m eval.cuad_eval retrieval --cuad .local/cuad/data --split dev     # tun
 | End-to-end answers (qwen2.5:7b, 40 questions) | Answerable questions answered with a citation on the annotated clause | **60%** (12 of 20) |
 | End-to-end answers (qwen2.5:7b, 40 questions) | Questions with no such clause where the system correctly declined | **85%** (17 of 20) |
 
-## 1. Retrieval
+## 0. Current retriever (December 2026)
+
+Section 1 below describes the previous retriever, now frozen in `benchmarks/frozen/`. This section measures the current one against it. Every system gets the same context budget. Results: `benchmarks/results/`. Definitions, commands and limits: [benchmarks/README.md](../benchmarks/README.md).
+
+![Hit rate by context budget](img/hit_rate_by_budget.svg)
+
+| Budget (characters) | Metric | Previous | Keyword only | Hybrid | Hybrid minus previous (95% interval) |
+|---|---|---|---|---|---|
+| 3,157 | Hit | 58.2% | 71.2% | **75.9%** | +17.7 (14.0 to 21.3) |
+| 3,157 | Whole clause | 54.8% | 65.6% | **70.2%** | +15.4 (11.9 to 18.9) |
+| 5,000 | Hit | 73.7% | 78.3% | **82.4%** | +8.7 (6.7 to 10.6) |
+| 5,000 | Whole clause | 70.8% | 74.4% | **77.5%** | +6.7 (4.7 to 8.6) |
+| 10,000 | Hit | 83.7% | 86.4% | **89.3%** | +5.6 (4.1 to 7.2) |
+| 10,000 | Whole clause | 80.9% | 82.2% | **85.5%** | +4.6 (2.8 to 6.4) |
+| 20,000 | Hit | 90.2% | 92.9% | **94.9%** | +4.7 (3.0 to 6.7) |
+| 20,000 | Whole clause | 87.7% | 89.5% | **90.9%** | +3.2 (1.5 to 5.2) |
+
+102 held-out contracts, 1,244 questions. Intervals resample whole contracts.
+
+**What the earlier 58.2% to 90.2% meant.** The two configurations sent different amounts of text, a median of 3,157 and about 19,600 characters. Capped at 3,157 characters, the 90.2% configuration scores 58.2%, and the original three-passage one scores 48.5%. Most of that gain was unused budget being used.
+
+**What changed.**
+
+1. Passages are ranked as 600-character windows instead of 1,800, so a small budget holds more candidates.
+2. A match brings the window after it, and touching windows are merged before sending. On dev, small windows alone raised hit rate but cut clauses in half. The whole-clause metric showed this.
+3. Keyword and embedding rankings are combined by reciprocal rank fusion, 1/(5 + rank). The model is all-MiniLM-L6-v2 on the CPU.
+4. Each document's index and vectors are cached by a hash of its text.
+
+**What was tried and not shipped.**
+
+- *Trained rerankers.* Logistic regression and boosted trees on twelve features, five folds by contract, dev only. Boosted trees were 0.5 to 0.8 points behind rank fusion on hit rate and 1.2 to 2.0 ahead on whole clauses, before window expansion. On clause types missing from training, their hit rate was 0.3 to 2.6 points below fusion. Not worth a trained component.
+- *Abstaining from retrieval scores.* A model fitted on dev separates present from absent clauses with a test AUROC of 0.79 within a clause type, but document length alone gives 0.74. Keeping 94.3% of answerable questions would decline only 32.5% of the others. Abstention stays with the claim checks.
+- *Half the context.* Hybrid at 10,000 characters is 0.9 points below the previous version at 20,000 on hits (-2.7 to 1.1) and 2.3 below on whole clauses (-4.2 to -0.2). This is not equal quality at half the cost.
+
+**Still weak at 20,000 characters:** Volume Restriction (70.6%, no change), No-Solicit Of Customers (71.4%, only 7 questions), Warranty Duration (80.0%, no change), Exclusivity (81.8%), IP Ownership Assignment (82.6%).
+
+**Speed and memory** (4-core cloud Xeon at 2.1 GHz, three trials of 4,182 questions):
+
+| System | First question p95 | Repeat question p50 / p95 / p99 | Memory added |
+|---|---|---|---|
+| Previous | 23.0 ms | 3.7 / 24.2 / 42.6 ms | 5 MB |
+| Keyword only | 15.8 ms | 0.4 / 1.7 / 2.5 ms | 56 MB |
+| Hybrid, int8 | 25.8 ms | 3.7 / 8.7 / 14.4 ms | 214 MB |
+| Hybrid, fp32 | 30.1 ms | 4.8 / 10.7 / 19.0 ms | 301 MB |
+
+The previous version had no cache, so its two columns are alike. int8 and fp32 reach the same hit rate at 20,000 characters (94.9%). int8 embeds a median contract in 0.31 s against 0.58 s. This happens at import.
+
+**Load** (evidence search over HTTP, 20 contracts, one server process, SQLite, client on the same machine):
+
+| Clients | Previous | Keyword only | Hybrid |
+|---|---|---|---|
+| 1 | 45 req/s, p95 52 ms | 170 req/s, p95 10 ms | 123 req/s, p95 15 ms |
+| 4 | 37 req/s, p95 170 ms | 120 req/s, p95 46 ms | 130 req/s, p95 53 ms |
+| 16 | 27 req/s, p95 801 ms | 89 req/s, p95 222 ms | 101 req/s, p95 263 ms |
+
+Part of this gain is not search: the question endpoint used to parse every accessible contract twice per request. No answer model runs in these tests.
+
+**Not measured:** answer correctness. `python -m benchmarks.answers` runs the full pipeline with a local model and writes a sheet for a person to grade.
+
+## 1. Retrieval (previous version)
 
 **Question.** For each CUAD question with at least one annotated answer, the question is phrased as *"What does the contract say about governing law? Which state/country's law governs the interpretation of the contract?"* (category name plus CUAD's own description). The contract is split exactly like the app's text importer, one block per line. (Since the import hardening change the app also splits lines over 2,000 characters into sentence-aligned parts; the evaluation replica does not, and the figures here were not re-measured with that split. Retrieval already reads blocks in 1,800-character windows, so the effect is limited to window boundaries on very long lines.)
 
@@ -83,7 +142,7 @@ Dev and test agree within a point, so the choice was not fitted to the test set.
 | Parties | 102 | 100.0 | 28.4 | 100.0 | 63.7 |
 | Anti-Assignment | 72 | 100.0 | 90.3 | 31.9 | 54.2 |
 
-The full table for all 41 categories is in `eval/results/retrieval.json`. The weak categories are the ones where the contract uses different words from the question ("shall not make any statement that disparages" vs "non-disparagement"; "royalty" vs "revenue sharing"). Lexical retrieval with a small synonym list cannot close that gap. The obvious next step is adding a local embedding model and fusing its ranking with the lexical one, measured on the same dev/test protocol.
+The full table for all 41 categories is in `eval/results/retrieval.json`. The weak categories are the ones where the contract uses different words from the question ("shall not make any statement that disparages" vs "non-disparagement"; "royalty" vs "revenue sharing"). Lexical retrieval with a small synonym list cannot close that gap. Section 0 adds a local embedding model for this reason.
 
 ## 2. Quote check
 
@@ -136,7 +195,7 @@ The harness samples answerable and unanswerable CUAD test questions in equal num
 - **A harness artifact in this run.** CUAD's question descriptions capitalize clause names ("Non-Compete, Exclusivity"), and the app's unknown-party check read them as a company name and declined before retrieval. That affected 2 of these 40 questions (one answerable scored as a miss, one unanswerable scored as a correct abstention). The harness now lower-cases the descriptions, and the product check was fixed separately; the next run measures without it.
 - **Small sample.** 40 questions gives wide intervals (shown above). A 200-question run takes about 4 hours on the same laptop (this run averaged about 75 seconds per question including model loading) and is the next measurement.
 
-Next experiments, each measured the same way: a larger local model, splitting the support check from claim drafting across two different models so their errors are less correlated, and embedding retrieval for the vocabulary-mismatch categories in section 1.
+Next experiments, each measured the same way: a larger local model, splitting the support check from claim drafting across two different models so their errors are less correlated, and rerunning with hybrid retrieval (section 0).
 
 ```sh
 ollama pull qwen2.5:7b

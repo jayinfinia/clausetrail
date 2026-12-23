@@ -1,0 +1,36 @@
+# Claims
+
+Only VERIFIED rows may appear in a resume as measured results. A row is VERIFIED when its number is in a committed result file and can be rerun with the command recorded there. Hit rates always state the context budget.
+
+"Held out" means the 102 contracts of the official CUAD test split, 1,244 answerable questions. Definitions are in `benchmarks/README.md`.
+
+| # | Claim | Status | Evidence | Code and tests |
+|---|---|---|---|---|
+| 1 | At a 20,000-character budget, hit rate rose from 90.2% to 94.9% on held-out contracts (+4.7 points, 95% interval 3.0 to 6.7) | VERIFIED | `benchmarks/results/retrieval_test.json` | `backend/services/retrieval.py`, `tests/test_hybrid_retrieval.py` |
+| 2 | At a 3,157-character budget, hit rate rose from 58.2% to 75.9% (+17.7 points, interval 14.0 to 21.3) | VERIFIED | same | same |
+| 3 | On the stricter whole-clause metric, 20,000 characters: 87.7% to 90.9% (+3.2 points, interval 1.5 to 5.2) | VERIFIED | same | same |
+| 4 | Embeddings add 2.0 points over the new lexical search at 20,000 characters (92.9% to 94.9%, interval 1.1 to 3.0) | VERIFIED | same | `backend/services/embeddings.py` |
+| 5 | Retrieval p95 on repeat questions fell 64%, from 24.2 ms to 8.7 ms, with hybrid search on | VERIFIED | `latency.json` | document index and vector cache |
+| 6 | int8 quantization: model file 4 times smaller (90.4 to 22.9 MB), document embedding 1.9 times faster (176 to 335 windows per second), same 94.9% hit rate at 20,000 characters | VERIFIED | `latency.json`, `retrieval_test.json`, `retrieval_test_fp32.json` | `scripts/fetch_embedding_model.py` |
+| 7 | At 16 concurrent clients, evidence search rose from 27 to 101 requests per second and p95 fell from 801 to 263 ms, with no errors | VERIFIED | `load.json` | `questions()` and `access_state()` in `backend/api/main.py` |
+| 8 | The quote check accepted 0 of 6,461 altered or borrowed quotes and rejected 0 of 4,862 genuine ones | VERIFIED | `eval/results/quote_guard.json` | `backend/services/quotes.py` |
+| 9 | Redaction rules caught 1,326 of 1,326 injected values in 13 layouts | VERIFIED, as a regression suite | `eval/results/redaction.json` | `backend/redaction/` |
+| 10 | With qwen2.5:7b, 17 of 20 absent-clause questions were declined and 12 of 20 answerable ones cited the annotated clause | NEEDS HUMAN VALIDATION. 40 questions, old retriever, not rerun in this audit | `eval/results/live.json` | `backend/services/grounded_qa.py` |
+| 11 | Share of answers that are correct | PROPOSED. Never measured | none yet | `benchmarks/answers.py` |
+| 12 | Hybrid search improves end-to-end answers | PROPOSED. Never measured | none yet | `benchmarks/answers.py` |
+
+## Results that must be told with the good ones
+
+- **First question on a document is slower.** Hybrid p95 is 25.8 ms against 23.0 ms before (12.5% slower). Claim 5 is about repeat questions only.
+- **Memory went up.** The process grew by 214 MB with hybrid search and all 102 contracts loaded, against 5 MB before. int8 needs less than fp32 (301 MB).
+- **Imports are slower.** 20 contracts took 33.8 s with embeddings, against 21.5 s.
+- **Half the context is not free.** Hybrid at 10,000 characters scores 0.9 points below the old retriever at 20,000 (interval -2.7 to 1.1) and 2.3 below on whole clauses (interval -4.2 to -0.2).
+- **Trained rerankers gave no clear gain.** Boosted trees were within 1 point of rank fusion on hit rate, ahead by up to 2.0 points on whole clauses, and had a lower hit rate on clause types they had not seen (`experiments_dev.json`).
+- **Retrieval scores cannot decide abstention.** At a threshold keeping 94.3% of answerable questions, only 32.5% of absent-clause questions were declined (`abstention.json`).
+- **The frozen version sent slightly less text under the 20,000 cap** (median 17,748 characters against 19,981), because it hit a passage limit and sent overlapping text. Part of claim 1 is that the new version fills its budget.
+
+## Claims not to make
+
+- "Improved accuracy from 58% to 90%". It was hit rate, not accuracy, and the two numbers used different context budgets. See `docs/LARP_AUDIT.md`.
+- "95% accurate" or "answers 95% of questions". Hit rate says the clause was available to the model, nothing more.
+- "Production deployment", "used by lawyers" or any user count.

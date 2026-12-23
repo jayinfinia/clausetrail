@@ -48,7 +48,7 @@ Protocol failures are handled without loosening the gate. A reply with no readab
 
 When every claim fails the support check as worded but the checker judged it on-topic, the answer has status `quoted_evidence`: only the verified verbatim spans are shown, the rejected sentences are not, and a warning says these are excerpts rather than an answer. Every AI answer carries a `diagnostics` object with counts only (claims drafted, malformed, quote not found, number not in evidence, support check unreadable, unsupported, off-question, truncated). Cross-document claims are labelled with the document they cite, and the answer discloses how many examined documents it cites. See docs/EVALUATION.md for measured results.
 
-Only narrowly recognized count/date reports use deterministic queries. Questions such as “How many agreements require consent?” are not silently treated as counts of all agreements. They require AI evidence analysis and may abstain. Retrieval is lexical with domain synonym expansion and document diversity; selected passages can omit relevant context. Full-corpus completeness is not promised. OCR inaccuracies, unstated terms and ambiguous amendments still need human review.
+Only narrowly recognized count/date reports use deterministic queries. Questions such as “How many agreements require consent?” are not silently treated as counts of all agreements. They require AI evidence analysis and may abstain. Retrieval uses keywords with domain synonym expansion, optionally combined with local embeddings, and spreads passages over documents; selected passages can omit relevant context. Full-corpus completeness is not promised. OCR inaccuracies, unstated terms and ambiguous amendments still need human review.
 
 ## Claude transport (fictional demo)
 

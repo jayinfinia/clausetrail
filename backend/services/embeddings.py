@@ -28,7 +28,7 @@ class Embedder:
         self.tokenizer=Tokenizer.from_file(str(folder/'tokenizer.json'))
         self.tokenizer.enable_truncation(max_length=MAX_TOKENS); self.tokenizer.enable_padding()
         options=ort.SessionOptions(); options.intra_op_num_threads=threads or min(4,os.cpu_count() or 1); options.inter_op_num_threads=1
-        options.enable_cpu_mem_arena=False  # the arena kept about 600 MB after import; without it, about 70 MB at the same speed
+        options.enable_cpu_mem_arena=False  # with variable-length batches the arena keeps several hundred MB after import
         self.session=ort.InferenceSession(str(path),options,providers=['CPUExecutionProvider'])
         self.inputs={i.name for i in self.session.get_inputs()}
 

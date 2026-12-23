@@ -1,0 +1,45 @@
+# Benchmarks
+
+Every number in README.md, CLAIMS.md and RESUME_BULLETS.md comes from a file in `results/`. Each file records the exact command, git commit, machine, Python and package versions.
+
+## Rerun
+
+```sh
+pip install -r requirements-dev.txt -r requirements-bench.txt
+git clone --depth 1 https://github.com/TheAtticusProject/cuad.git .local/cuad && unzip -o .local/cuad/data.zip -d .local/cuad/data
+python scripts/fetch_embedding_model.py
+git worktree add .local/baseline 334ee4f
+C="--cuad .local/cuad/data"; M="--models .local/models/all-MiniLM-L6-v2"
+for s in dev test; do for v in int8 fp32; do python -m eval.passages $C $M --split $s --variant $v; done; done   # caches vectors, about 20 minutes on 4 cores
+```
+
+| Result | Command | What it measures |
+|---|---|---|
+| `experiments_dev.json` | `python -m benchmarks.experiments $C` | Window size, window expansion and trained rerankers, dev contracts only |
+| `retrieval_dev.json` | `python -m benchmarks.retrieval $C --split dev` | Retrieval at four budgets, contracts used for choosing settings |
+| `retrieval_test.json` | `python -m benchmarks.retrieval $C --split test` | The same on the 102 held-out contracts |
+| `retrieval_test_fp32.json` | add `--variant fp32` | The same with the unquantized embedding model |
+| `latency.json` | `python -m benchmarks.latency $C $M --trials 3` | One question at a time, each system alone in its own process |
+| `load.json` | `python -m benchmarks.load $C $M --baseline .local/baseline` | The running HTTP app at 1, 4 and 16 clients |
+| `abstention.json` | `python -m benchmarks.abstention $C` | Whether retrieval scores reveal that a clause is absent |
+| `answers_*.json`, `answer_correctness_*.json` | `python -m benchmarks.answers run`, then `grade` | End-to-end answers with a local model, graded by a person. **Not run yet** |
+
+`eval/results/` holds the earlier stages (quote check, redaction, extraction and the original retrieval run), produced by `eval/cuad_eval.py`.
+
+## Definitions
+
+- **Context budget**: the maximum number of contract characters a system may send to the model for one question. Hit rates are comparable only at the same budget.
+- **Hit**: at least one sent passage overlaps a lawyer-annotated span by at least one character. This is the generous metric.
+- **Whole clause**: at least one annotated span is completely inside the sent text. This is the stricter metric, and it is the one that caught small windows clipping clauses.
+- **All spans**: every annotated span is touched.
+- **Character precision**: share of the sent characters that lie inside an annotated span. It is low by construction, because the budget is far larger than a clause.
+- **MRR, hit@k, precision@k, recall@k**: computed on the ranking of 600-character windows alone, before the reserved opening and the budget are applied.
+- **Interval**: 95%, from resampling whole contracts 2,000 times, because questions about one contract are not independent.
+
+## Limits
+
+- CUAD asks the same 41 questions of every contract, in dev and in test. The test contracts are held out, but the question wording is not. The product's synonym list and window settings may be better suited to these 41 questions than to free-form ones.
+- The original author had already looked at test results while developing the frozen version. The new settings were chosen on dev and committed (ed0744f) before the test split was measured.
+- 8 of the 102 test contracts share more than 20% of their 8-word runs with a dev contract. Results without them are in `retrieval_test.json` and differ by at most about half a point.
+- Timings come from one shared 4-core cloud machine. The load generator runs on the same machine as the server, so real throughput may differ.
+- Nothing here measures whether an answer is correct.

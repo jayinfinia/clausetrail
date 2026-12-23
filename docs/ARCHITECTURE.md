@@ -39,12 +39,15 @@
 | `backend/services/extraction.py` | Conservative exact-label extraction; abstains otherwise |
 | `backend/tagging.py` | Optional Claude tagging: tool schema, fixed destination, redacted text only, quote grounding, instruction-like values dropped |
 | `backend/services/quotes.py` | Typography-tolerant quote matching and the number/date literal check |
-| `backend/services/retrieval.py` | Lexical retrieval with synonym expansion, per-document caps and reserved opening passages |
+| `backend/services/retrieval.py` | Cached index of 600-character windows, keyword scoring with synonym expansion, rank fusion, per-document caps, reserved opening and merging within a character budget |
+| `backend/services/embeddings.py` | Optional local embedding model (ONNX, int8) and its vector cache. Off unless `EMBEDDING_MODEL_DIR` is set |
+| `backend/metrics.py` | Recent latency percentiles and outcome counts, served to reviewers at `/api/metrics`. No content |
 | `backend/services/grounded_qa.py` | Structured synthesis, exact-quote and numeric-literal checks, per-claim support check, conflict warnings |
 | `backend/services/queries.py` | Deterministic count and date reports over reviewed facts (no model) |
 | `backend/domain/framework.py` | Labeling taxonomy loaded from `config/taxonomy.json`, file-name and folder conventions, end-date rules |
 | `backend/connectors/sharepoint.py` | Read-only Microsoft Graph adapter (mock-tested, not wired to the demo) |
 | `frontend/` | React and TypeScript UI served from the same origin |
+| `benchmarks/` | Equal-budget retrieval, latency, load, abstention and answer benchmarks against a frozen baseline |
 | `eval/cuad_eval.py` | Evaluation on the CUAD contract benchmark (see docs/EVALUATION.md) |
 
 ## Design rules
@@ -70,6 +73,22 @@ Blocks are the unit of citation, so each format is split into passages a reviewe
 Paragraph breaks come from layout cues: extra vertical space, a clause start (`4.`, `4.1`, `(a)`, `Section 5`) or `Label:` line after a finished line, headings, font changes, indentation changes and column jumps. Wrapped lines are joined with a space and words hyphenated at a line break are re-joined, so a quote that crosses a line in the original still passes the exact-quote check. Lines in the top or bottom margin that repeat on most pages (running headers, footers) and bare page numbers are dropped.
 
 Problems that do not stop reading are stored as content-free warnings in `labels.import` and shown on the agreement: low OCR confidence (mean word confidence under 80%), a tilted scan (the word layout is rotated back before paragraphs are measured), tracked changes in Word (text is read with all changes accepted), and text that is not UTF-8 (read as Windows-1252). Problems that do stop reading fail the job with a short code such as `pdf_is_password_protected_remove_the_password_and_import_again` or `no_readable_text_found`. Trackers, legacy and unsupported formats, password-protected Office files and empty files are rejected at upload without creating a record.
+
+## Retrieval
+
+```
+ question ──► keyword score ──► rank ─┐
+          └─► embed (local) ──► rank ─┴─► fuse 1/(5+rank) ─► fill budget ─► merge windows ─► passages
+                    ▲                                          ▲
+   import ──► windows, term counts, vectors          opening of each document,
+              cached by hash of the text             fair share per document
+```
+
+- **The cache key is the text itself.** An edited document gets a new key, so an old index is never used. A cached index holds no review state or permissions: those are read from the record on every question, after the access check.
+- **Rank fusion instead of a weighted sum,** because keyword scores and cosine similarities have different scales. It has one constant and needs no training.
+- **No vector database.** A question compares against the windows of the agreements in scope, a matrix product that takes milliseconds at this size. A database would add a service to run and a second copy of sensitive data to delete.
+- **Vectors are derived from contract text,** so they are treated like it: stored under `DATA_DIR/embeddings`, removed when the agreement is deleted.
+- **If the embedding model is configured but missing, questions fail with a clear error** rather than silently using a weaker search. If embedding fails during import, the import still succeeds and the next question computes what is missing.
 
 ## Storage
 

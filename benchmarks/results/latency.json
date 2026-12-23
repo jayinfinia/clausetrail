@@ -1,0 +1,160 @@
+{
+ "stage": "latency",
+ "dataset": "CUAD v1 test split",
+ "contracts": 102,
+ "questions_per_trial": 4182,
+ "trials": 3,
+ "context_budget_chars": 20000,
+ "systems": [
+  {
+   "system": "frozen",
+   "first_question": {
+    "p50_ms": 3.63,
+    "p95_ms": 22.96,
+    "p99_ms": 40.51,
+    "mean_ms": 6.95,
+    "n": 306
+   },
+   "repeat_question": {
+    "p50_ms": 3.66,
+    "p95_ms": 24.16,
+    "p99_ms": 42.64,
+    "mean_ms": 6.95,
+    "n": 12546
+   },
+   "repeat_p95_ms_by_trial": [
+    24.19,
+    24.12,
+    23.85
+   ],
+   "memory_added_mb": 4.7,
+   "peak_rss_mb": 57.5
+  },
+  {
+   "system": "lexical",
+   "first_question": {
+    "p50_ms": 2.75,
+    "p95_ms": 15.81,
+    "p99_ms": 33.08,
+    "mean_ms": 5.11,
+    "n": 306
+   },
+   "repeat_question": {
+    "p50_ms": 0.43,
+    "p95_ms": 1.69,
+    "p99_ms": 2.45,
+    "mean_ms": 0.55,
+    "n": 12546
+   },
+   "repeat_p95_ms_by_trial": [
+    1.69,
+    1.69,
+    1.67
+   ],
+   "memory_added_mb": 55.8,
+   "peak_rss_mb": 106.2
+  },
+  {
+   "system": "hybrid_int8",
+   "model_load_ms": 113,
+   "embed_document": {
+    "p50_ms": 310.67,
+    "p95_ms": 1743.48,
+    "p99_ms": 3067.35,
+    "mean_ms": 555.81,
+    "n": 102,
+    "windows_per_second": 335
+   },
+   "first_question": {
+    "p50_ms": 6.76,
+    "p95_ms": 25.82,
+    "p99_ms": 35.97,
+    "mean_ms": 7.91,
+    "n": 306
+   },
+   "repeat_question": {
+    "p50_ms": 3.72,
+    "p95_ms": 8.72,
+    "p99_ms": 14.42,
+    "mean_ms": 3.42,
+    "n": 12546
+   },
+   "repeat_p95_ms_by_trial": [
+    8.52,
+    8.63,
+    9.08
+   ],
+   "memory_added_mb": 213.7,
+   "peak_rss_mb": 400.7
+  },
+  {
+   "system": "hybrid_fp32",
+   "model_load_ms": 161,
+   "embed_document": {
+    "p50_ms": 583.65,
+    "p95_ms": 3380.8,
+    "p99_ms": 5820.6,
+    "mean_ms": 1056.72,
+    "n": 102,
+    "windows_per_second": 176
+   },
+   "first_question": {
+    "p50_ms": 8.36,
+    "p95_ms": 30.09,
+    "p99_ms": 39.28,
+    "mean_ms": 9.32,
+    "n": 306
+   },
+   "repeat_question": {
+    "p50_ms": 4.8,
+    "p95_ms": 10.7,
+    "p99_ms": 18.99,
+    "mean_ms": 4.37,
+    "n": 12546
+   },
+   "repeat_p95_ms_by_trial": [
+    10.28,
+    10.86,
+    11.39
+   ],
+   "memory_added_mb": 300.5,
+   "peak_rss_mb": 525.2
+  }
+ ],
+ "p95_change_vs_frozen_percent": {
+  "lexical": {
+   "first_question": -31.1,
+   "repeat_question": -93.0
+  },
+  "hybrid_int8": {
+   "first_question": 12.5,
+   "repeat_question": -63.9
+  },
+  "hybrid_fp32": {
+   "first_question": 31.1,
+   "repeat_question": -55.7
+  }
+ },
+ "model_file_mb": {
+  "fp32": 90.4,
+  "int8": 22.9
+ },
+ "environment": {
+  "command": "python -m benchmarks.latency --cuad .local/cuad/data --models .local/models/all-MiniLM-L6-v2 --trials 3",
+  "commit": "7949a323b48460624eee9f5487b6c4571b60f7b3",
+  "uncommitted_changes": false,
+  "measured_at": "2026-12-23T20:29:52+00:00",
+  "python": "3.13.18",
+  "os": "Linux-6.18.44-fc-v5705-x86_64-with-glibc2.39",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+  "cpu_count": 4,
+  "packages": {
+   "numpy": "2.5.5",
+   "onnxruntime": "1.32.0",
+   "tokenizers": "0.23.3",
+   "fastapi": "0.162.0",
+   "uvicorn": "0.54.0",
+   "sqlalchemy": "2.1.6"
+  }
+ }
+}

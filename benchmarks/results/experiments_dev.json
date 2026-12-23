@@ -1,0 +1,444 @@
+{
+ "stage": "design experiments",
+ "dataset": "CUAD v1 dev split",
+ "rerankers": [
+  {
+   "setting": "all types: boosted trees",
+   "budget_chars": 3157,
+   "questions": 5458,
+   "hit": 75.8,
+   "whole_clause": 67.2,
+   "all_spans": 60.7
+  },
+  {
+   "setting": "all types: logistic",
+   "budget_chars": 3157,
+   "questions": 5458,
+   "hit": 75.7,
+   "whole_clause": 67.2,
+   "all_spans": 60.4
+  },
+  {
+   "setting": "all types: rank fusion",
+   "budget_chars": 3157,
+   "questions": 5458,
+   "hit": 76.6,
+   "whole_clause": 66.0,
+   "all_spans": 60.8
+  },
+  {
+   "setting": "held-out types: boosted trees that never saw them",
+   "budget_chars": 3157,
+   "questions": 1106,
+   "hit": 73.9,
+   "whole_clause": 67.1,
+   "all_spans": 58.7
+  },
+  {
+   "setting": "held-out types: boosted trees trained on them",
+   "budget_chars": 3157,
+   "questions": 1106,
+   "hit": 74.1,
+   "whole_clause": 66.8,
+   "all_spans": 59.8
+  },
+  {
+   "setting": "held-out types: rank fusion",
+   "budget_chars": 3157,
+   "questions": 1106,
+   "hit": 75.9,
+   "whole_clause": 67.6,
+   "all_spans": 60.2
+  },
+  {
+   "setting": "all types: boosted trees",
+   "budget_chars": 5000,
+   "questions": 5458,
+   "hit": 83.6,
+   "whole_clause": 77.9,
+   "all_spans": 69.5
+  },
+  {
+   "setting": "all types: logistic",
+   "budget_chars": 5000,
+   "questions": 5458,
+   "hit": 83.5,
+   "whole_clause": 77.6,
+   "all_spans": 69.1
+  },
+  {
+   "setting": "all types: rank fusion",
+   "budget_chars": 5000,
+   "questions": 5458,
+   "hit": 84.4,
+   "whole_clause": 76.2,
+   "all_spans": 69.7
+  },
+  {
+   "setting": "held-out types: boosted trees that never saw them",
+   "budget_chars": 5000,
+   "questions": 1106,
+   "hit": 81.6,
+   "whole_clause": 77.2,
+   "all_spans": 68.0
+  },
+  {
+   "setting": "held-out types: boosted trees trained on them",
+   "budget_chars": 5000,
+   "questions": 1106,
+   "hit": 82.0,
+   "whole_clause": 77.8,
+   "all_spans": 68.9
+  },
+  {
+   "setting": "held-out types: rank fusion",
+   "budget_chars": 5000,
+   "questions": 1106,
+   "hit": 84.2,
+   "whole_clause": 77.6,
+   "all_spans": 70.0
+  },
+  {
+   "setting": "all types: boosted trees",
+   "budget_chars": 10000,
+   "questions": 5458,
+   "hit": 90.8,
+   "whole_clause": 87.0,
+   "all_spans": 79.4
+  },
+  {
+   "setting": "all types: logistic",
+   "budget_chars": 10000,
+   "questions": 5458,
+   "hit": 90.7,
+   "whole_clause": 86.8,
+   "all_spans": 78.7
+  },
+  {
+   "setting": "all types: rank fusion",
+   "budget_chars": 10000,
+   "questions": 5458,
+   "hit": 91.4,
+   "whole_clause": 85.0,
+   "all_spans": 79.3
+  },
+  {
+   "setting": "held-out types: boosted trees that never saw them",
+   "budget_chars": 10000,
+   "questions": 1106,
+   "hit": 89.8,
+   "whole_clause": 86.5,
+   "all_spans": 77.5
+  },
+  {
+   "setting": "held-out types: boosted trees trained on them",
+   "budget_chars": 10000,
+   "questions": 1106,
+   "hit": 90.9,
+   "whole_clause": 87.0,
+   "all_spans": 79.3
+  },
+  {
+   "setting": "held-out types: rank fusion",
+   "budget_chars": 10000,
+   "questions": 1106,
+   "hit": 91.8,
+   "whole_clause": 85.9,
+   "all_spans": 80.0
+  },
+  {
+   "setting": "all types: boosted trees",
+   "budget_chars": 20000,
+   "questions": 5458,
+   "hit": 95.0,
+   "whole_clause": 92.4,
+   "all_spans": 86.4
+  },
+  {
+   "setting": "all types: logistic",
+   "budget_chars": 20000,
+   "questions": 5458,
+   "hit": 94.7,
+   "whole_clause": 92.1,
+   "all_spans": 85.9
+  },
+  {
+   "setting": "all types: rank fusion",
+   "budget_chars": 20000,
+   "questions": 5458,
+   "hit": 95.5,
+   "whole_clause": 91.1,
+   "all_spans": 86.9
+  },
+  {
+   "setting": "held-out types: boosted trees that never saw them",
+   "budget_chars": 20000,
+   "questions": 1106,
+   "hit": 94.8,
+   "whole_clause": 92.8,
+   "all_spans": 86.2
+  },
+  {
+   "setting": "held-out types: boosted trees trained on them",
+   "budget_chars": 20000,
+   "questions": 1106,
+   "hit": 95.1,
+   "whole_clause": 93.3,
+   "all_spans": 86.6
+  },
+  {
+   "setting": "held-out types: rank fusion",
+   "budget_chars": 20000,
+   "questions": 1106,
+   "hit": 95.1,
+   "whole_clause": 91.5,
+   "all_spans": 87.1
+  }
+ ],
+ "windows": [
+  {
+   "setting": "1800/1400",
+   "budget_chars": 3157,
+   "questions": 2727,
+   "hit": 59.5,
+   "whole_clause": 55.8,
+   "all_spans": 46.4
+  },
+  {
+   "setting": "600/450",
+   "budget_chars": 3157,
+   "questions": 2727,
+   "hit": 71.6,
+   "whole_clause": 63.7,
+   "all_spans": 56.9
+  },
+  {
+   "setting": "900/700",
+   "budget_chars": 3157,
+   "questions": 2727,
+   "hit": 68.7,
+   "whole_clause": 63.4,
+   "all_spans": 53.9
+  },
+  {
+   "setting": "1800/1400",
+   "budget_chars": 5000,
+   "questions": 2727,
+   "hit": 76.0,
+   "whole_clause": 73.1,
+   "all_spans": 61.4
+  },
+  {
+   "setting": "600/450",
+   "budget_chars": 5000,
+   "questions": 2727,
+   "hit": 81.2,
+   "whole_clause": 72.9,
+   "all_spans": 65.8
+  },
+  {
+   "setting": "900/700",
+   "budget_chars": 5000,
+   "questions": 2727,
+   "hit": 79.5,
+   "whole_clause": 75.0,
+   "all_spans": 64.5
+  },
+  {
+   "setting": "1800/1400",
+   "budget_chars": 10000,
+   "questions": 2727,
+   "hit": 86.4,
+   "whole_clause": 84.4,
+   "all_spans": 72.9
+  },
+  {
+   "setting": "600/450",
+   "budget_chars": 10000,
+   "questions": 2727,
+   "hit": 89.3,
+   "whole_clause": 82.8,
+   "all_spans": 75.9
+  },
+  {
+   "setting": "900/700",
+   "budget_chars": 10000,
+   "questions": 2727,
+   "hit": 88.4,
+   "whole_clause": 84.5,
+   "all_spans": 75.1
+  },
+  {
+   "setting": "1800/1400",
+   "budget_chars": 20000,
+   "questions": 2727,
+   "hit": 93.0,
+   "whole_clause": 91.3,
+   "all_spans": 83.2
+  },
+  {
+   "setting": "600/450",
+   "budget_chars": 20000,
+   "questions": 2727,
+   "hit": 93.8,
+   "whole_clause": 89.0,
+   "all_spans": 84.2
+  },
+  {
+   "setting": "900/700",
+   "budget_chars": 20000,
+   "questions": 2727,
+   "hit": 93.6,
+   "whole_clause": 90.9,
+   "all_spans": 83.6
+  }
+ ],
+ "expansion": [
+  {
+   "setting": "both",
+   "budget_chars": 3157,
+   "questions": 1400,
+   "hit": 72.7,
+   "whole_clause": 68.4,
+   "all_spans": 59.5
+  },
+  {
+   "setting": "next",
+   "budget_chars": 3157,
+   "questions": 1400,
+   "hit": 74.6,
+   "whole_clause": 68.7,
+   "all_spans": 60.4
+  },
+  {
+   "setting": "next_two",
+   "budget_chars": 3157,
+   "questions": 1400,
+   "hit": 73.2,
+   "whole_clause": 67.3,
+   "all_spans": 59.0
+  },
+  {
+   "setting": "none",
+   "budget_chars": 3157,
+   "questions": 1400,
+   "hit": 76.0,
+   "whole_clause": 67.1,
+   "all_spans": 61.3
+  },
+  {
+   "setting": "both",
+   "budget_chars": 5000,
+   "questions": 1400,
+   "hit": 82.2,
+   "whole_clause": 78.7,
+   "all_spans": 67.7
+  },
+  {
+   "setting": "next",
+   "budget_chars": 5000,
+   "questions": 1400,
+   "hit": 82.8,
+   "whole_clause": 78.0,
+   "all_spans": 68.4
+  },
+  {
+   "setting": "next_two",
+   "budget_chars": 5000,
+   "questions": 1400,
+   "hit": 82.3,
+   "whole_clause": 77.9,
+   "all_spans": 67.5
+  },
+  {
+   "setting": "none",
+   "budget_chars": 5000,
+   "questions": 1400,
+   "hit": 84.1,
+   "whole_clause": 76.5,
+   "all_spans": 69.7
+  },
+  {
+   "setting": "both",
+   "budget_chars": 10000,
+   "questions": 1400,
+   "hit": 89.0,
+   "whole_clause": 86.5,
+   "all_spans": 77.8
+  },
+  {
+   "setting": "next",
+   "budget_chars": 10000,
+   "questions": 1400,
+   "hit": 89.8,
+   "whole_clause": 86.1,
+   "all_spans": 78.9
+  },
+  {
+   "setting": "next_two",
+   "budget_chars": 10000,
+   "questions": 1400,
+   "hit": 89.1,
+   "whole_clause": 86.1,
+   "all_spans": 77.8
+  },
+  {
+   "setting": "none",
+   "budget_chars": 10000,
+   "questions": 1400,
+   "hit": 91.3,
+   "whole_clause": 84.9,
+   "all_spans": 79.6
+  },
+  {
+   "setting": "both",
+   "budget_chars": 20000,
+   "questions": 1400,
+   "hit": 94.4,
+   "whole_clause": 92.4,
+   "all_spans": 86.7
+  },
+  {
+   "setting": "next",
+   "budget_chars": 20000,
+   "questions": 1400,
+   "hit": 95.1,
+   "whole_clause": 92.0,
+   "all_spans": 87.7
+  },
+  {
+   "setting": "next_two",
+   "budget_chars": 20000,
+   "questions": 1400,
+   "hit": 94.8,
+   "whole_clause": 92.1,
+   "all_spans": 87.1
+  },
+  {
+   "setting": "none",
+   "budget_chars": 20000,
+   "questions": 1400,
+   "hit": 95.6,
+   "whole_clause": 91.4,
+   "all_spans": 88.1
+  }
+ ],
+ "environment": {
+  "command": "python -m benchmarks.experiments --cuad .local/cuad/data",
+  "commit": "7949a323b48460624eee9f5487b6c4571b60f7b3",
+  "uncommitted_changes": false,
+  "measured_at": "2026-12-23T20:20:41+00:00",
+  "python": "3.13.18",
+  "os": "Linux-6.18.44-fc-v5705-x86_64-with-glibc2.39",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+  "cpu_count": 4,
+  "packages": {
+   "numpy": "2.5.5",
+   "onnxruntime": "1.32.0",
+   "tokenizers": "0.23.3",
+   "fastapi": "0.162.0",
+   "uvicorn": "0.54.0",
+   "sqlalchemy": "2.1.6"
+  }
+ }
+}

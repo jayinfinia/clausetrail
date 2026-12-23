@@ -5,6 +5,7 @@ import io
 import os
 import secrets
 import threading
+import time
 from contextlib import asynccontextmanager
 from datetime import date, timedelta
 from pathlib import Path
@@ -28,7 +29,8 @@ from backend.services.extraction import validate_value, model_status
 from backend.services.parsers import spreadsheet_rows, tracker_columns, unsupported_message, SUPPORTED
 from backend.services.queries import deadlines
 from backend.services.grounded_qa import ask
-from backend.services import qa_provider
+from backend.services import embeddings,qa_provider,retrieval
+from backend import metrics
 from typing import Literal
 from backend.services import worker
 
@@ -100,8 +102,13 @@ def status(request:Request):
     identity=user(request)
     return {'mode':'private-local-copy' if PRIVATE_LOCAL else 'fictional-data-demo','external_cloud':'claude answers (fictional demo)' if qa_provider.provider()=='claude' and not PRIVATE_LOCAL else 'disabled','model':model_status(),'scopes':identity['groups'],'sharepoint':'not connected','retention':'Records retained locally; temporary processing copies cleaned after each job.','production':'blocked: demo sign-in only'}
 
-def records_for(db,identity):
-    return list(db.scalars(select(Record).where(Record.deleted==False,Record.scope.in_(identity['groups'])).order_by(Record.created.desc())))
+def records_for(db,identity,ids=None):
+    query=select(Record).where(Record.deleted==False,Record.scope.in_(identity['groups'])).order_by(Record.created.desc())
+    return list(db.scalars(query if ids is None else query.where(Record.id.in_(ids))))
+
+def access_state(db,identity):
+    """{id: (revision, digest, scope)} of every accessible agreement, without loading contract text."""
+    return {rid:(revision,digest,scope) for rid,revision,digest,scope in db.execute(select(Record.id,Record.revision,Record.digest,Record.scope).where(Record.deleted==False,Record.scope.in_(identity['groups'])))}
 
 PRIVATE_LOCAL=os.getenv('PRIVATE_LOCAL','false').lower()=='true'
 
@@ -427,6 +434,7 @@ def delete(rid:str,request:Request):
         if any(any(v.get('source_agreement_id')==rid for v in parent.approved.values()) for parent in parents):
             raise HTTPException(409,'This document supports an approved amendment. Review parent facts before deleting it.')
         removed_counterparty=str(r.approved.get('counterparty',{}).get('value') or '')
+        retrieval.forget(r)
         r.deleted=True; r.blocks=[]; r.proposals={}; r.approved={}; r.executed=False; r.status='deleted'; r.revision+=1
         for j in db.scalars(select(Job).where(Job.record_id==rid)): j.status='cancelled'
         # Remove spreadsheet derivatives that refer to the record; raw preview batches are short-lived.
@@ -460,25 +468,30 @@ def qa_status(request:Request):
     user(request)
     return {**qa_provider.readiness(),'cloud_fallback':False,'history_retained':False}
 
+@app.get('/api/metrics')
+def metrics_summary(request:Request):
+    reviewer(request)
+    return {'since_start':metrics.summary(),'search':'hybrid' if embeddings.enabled() else 'lexical'}
+
 @app.post('/api/questions')
 def questions(body:Question,request:Request):
     identity=user(request)
     with Session() as db:
-        accessible=records_for(db,identity)
-        if body.agreement_ids:
-            allowed={r.id for r in accessible}
-            if any(rid not in allowed for rid in body.agreement_ids): raise HTTPException(404,'Selected agreement not found')
-            rows=[r for r in accessible if r.id in body.agreement_ids]
-        else: rows=accessible
+        accessible=access_state(db,identity)
+        if any(rid not in accessible for rid in body.agreement_ids): raise HTTPException(404,'Selected agreement not found')
+        rows=records_for(db,identity,body.agreement_ids or None)
         snapshot={r.id:(r.revision,r.digest,r.scope) for r in rows}
+    started=time.perf_counter(); outcome='error'
     try:
-        result=ask(body.question,rows,mode=body.mode)
-    except qa_provider.ModelUnavailable as exc:
+        result=ask(body.question,rows,mode=body.mode); outcome=result['status']
+    except (qa_provider.ModelUnavailable,embeddings.EmbeddingUnavailable) as exc:
         raise HTTPException(503,str(exc))
     except qa_provider.ModelResponseError as exc:
         raise HTTPException(502,str(exc))
+    finally:
+        metrics.record('questions',time.perf_counter()-started,outcome)
     with Session() as db:
-        current={r.id:(r.revision,r.digest,r.scope) for r in records_for(db,identity)}
+        current=access_state(db,identity)
         if any(current.get(rid)!=state for rid,state in snapshot.items()):
             raise HTTPException(409,'Sources or access changed while answering. Please ask again.')
     result['coverage']={'accessible_documents':len(accessible),'selected_documents':len(rows),'pending_or_failed':sum(r.status not in ('reviewed','needs_review') for r in rows),'unreviewed':sum(not r.executed for r in rows)}

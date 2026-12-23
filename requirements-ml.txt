@@ -1,0 +1,5 @@
+# Optional: local embeddings for hybrid search. See docs/EVALUATION.md.
+numpy==2.5.5
+onnxruntime==1.32.0
+onnx==1.24.0
+tokenizers==0.23.3

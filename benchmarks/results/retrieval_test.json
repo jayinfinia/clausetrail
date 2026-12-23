@@ -1,0 +1,1212 @@
+{
+ "stage": "retrieval",
+ "dataset": "CUAD v1 test split",
+ "contracts": 102,
+ "questions": 1244,
+ "embedding": "all-MiniLM-L6-v2 int8",
+ "seed": 20261113,
+ "by_budget": [
+  {
+   "budget_chars": 3157,
+   "system": "first_passages",
+   "hit": 31.4,
+   "whole_clause": 30.1,
+   "all_spans": 26.9,
+   "char_recall": 28.2,
+   "char_precision": 1.1,
+   "median_chars_sent": 3155.0
+  },
+  {
+   "budget_chars": 3157,
+   "system": "frozen_baseline",
+   "hit": 58.2,
+   "whole_clause": 54.8,
+   "all_spans": 45.4,
+   "char_recall": 48.9,
+   "char_precision": 4.2,
+   "median_chars_sent": 3107.0
+  },
+  {
+   "budget_chars": 3157,
+   "system": "hybrid",
+   "hit": 75.9,
+   "whole_clause": 70.2,
+   "all_spans": 59.2,
+   "char_recall": 64.3,
+   "char_precision": 6.6,
+   "median_chars_sent": 3151.0
+  },
+  {
+   "budget_chars": 3157,
+   "system": "lexical",
+   "hit": 71.2,
+   "whole_clause": 65.6,
+   "all_spans": 56.1,
+   "char_recall": 60.3,
+   "char_precision": 5.8,
+   "median_chars_sent": 3141.0
+  },
+  {
+   "budget_chars": 3157,
+   "system": "original_3_passages",
+   "hit": 48.5,
+   "whole_clause": 46.4,
+   "all_spans": 35.5,
+   "char_recall": 40.8,
+   "char_precision": 10.7,
+   "median_chars_sent": 1800.0
+  },
+  {
+   "budget_chars": 3157,
+   "system": "random_passages",
+   "hit": 16.8,
+   "whole_clause": 15.0,
+   "all_spans": 11.5,
+   "char_recall": 12.7,
+   "char_precision": 1.2,
+   "median_chars_sent": 3155.0
+  },
+  {
+   "budget_chars": 5000,
+   "system": "first_passages",
+   "hit": 36.4,
+   "whole_clause": 35.0,
+   "all_spans": 32.2,
+   "char_recall": 33.5,
+   "char_precision": 1.1,
+   "median_chars_sent": 4987.0
+  },
+  {
+   "budget_chars": 5000,
+   "system": "frozen_baseline",
+   "hit": 73.7,
+   "whole_clause": 70.8,
+   "all_spans": 59.0,
+   "char_recall": 64.8,
+   "char_precision": 4.8,
+   "median_chars_sent": 4929.5
+  },
+  {
+   "budget_chars": 5000,
+   "system": "hybrid",
+   "hit": 82.4,
+   "whole_clause": 77.5,
+   "all_spans": 67.6,
+   "char_recall": 72.6,
+   "char_precision": 5.4,
+   "median_chars_sent": 4993.0
+  },
+  {
+   "budget_chars": 5000,
+   "system": "lexical",
+   "hit": 78.3,
+   "whole_clause": 74.4,
+   "all_spans": 64.1,
+   "char_recall": 68.8,
+   "char_precision": 5.0,
+   "median_chars_sent": 4979.0
+  },
+  {
+   "budget_chars": 5000,
+   "system": "original_3_passages",
+   "hit": 53.5,
+   "whole_clause": 51.6,
+   "all_spans": 39.9,
+   "char_recall": 45.9,
+   "char_precision": 9.6,
+   "median_chars_sent": 2456.0
+  },
+  {
+   "budget_chars": 5000,
+   "system": "random_passages",
+   "hit": 24.0,
+   "whole_clause": 22.2,
+   "all_spans": 16.9,
+   "char_recall": 18.7,
+   "char_precision": 1.2,
+   "median_chars_sent": 4998.0
+  },
+  {
+   "budget_chars": 10000,
+   "system": "first_passages",
+   "hit": 47.8,
+   "whole_clause": 46.1,
+   "all_spans": 42.4,
+   "char_recall": 44.5,
+   "char_precision": 1.2,
+   "median_chars_sent": 9518.0
+  },
+  {
+   "budget_chars": 10000,
+   "system": "frozen_baseline",
+   "hit": 83.7,
+   "whole_clause": 80.9,
+   "all_spans": 70.5,
+   "char_recall": 76.2,
+   "char_precision": 3.5,
+   "median_chars_sent": 9595.0
+  },
+  {
+   "budget_chars": 10000,
+   "system": "hybrid",
+   "hit": 89.3,
+   "whole_clause": 85.5,
+   "all_spans": 77.4,
+   "char_recall": 81.6,
+   "char_precision": 3.6,
+   "median_chars_sent": 9992.0
+  },
+  {
+   "budget_chars": 10000,
+   "system": "lexical",
+   "hit": 86.4,
+   "whole_clause": 82.2,
+   "all_spans": 73.2,
+   "char_recall": 78.3,
+   "char_precision": 3.4,
+   "median_chars_sent": 9975.0
+  },
+  {
+   "budget_chars": 10000,
+   "system": "original_3_passages",
+   "hit": 55.3,
+   "whole_clause": 53.3,
+   "all_spans": 41.8,
+   "char_recall": 47.7,
+   "char_precision": 9.3,
+   "median_chars_sent": 2565.0
+  },
+  {
+   "budget_chars": 10000,
+   "system": "random_passages",
+   "hit": 39.1,
+   "whole_clause": 36.2,
+   "all_spans": 29.2,
+   "char_recall": 32.2,
+   "char_precision": 1.2,
+   "median_chars_sent": 9994.0
+  },
+  {
+   "budget_chars": 20000,
+   "system": "first_passages",
+   "hit": 63.7,
+   "whole_clause": 61.9,
+   "all_spans": 58.7,
+   "char_recall": 60.4,
+   "char_precision": 1.2,
+   "median_chars_sent": 17761.0
+  },
+  {
+   "budget_chars": 20000,
+   "system": "frozen_baseline",
+   "hit": 90.2,
+   "whole_clause": 87.7,
+   "all_spans": 79.0,
+   "char_recall": 83.8,
+   "char_precision": 2.6,
+   "median_chars_sent": 17748.0
+  },
+  {
+   "budget_chars": 20000,
+   "system": "hybrid",
+   "hit": 94.9,
+   "whole_clause": 90.9,
+   "all_spans": 85.2,
+   "char_recall": 88.9,
+   "char_precision": 2.3,
+   "median_chars_sent": 19981.0
+  },
+  {
+   "budget_chars": 20000,
+   "system": "lexical",
+   "hit": 92.9,
+   "whole_clause": 89.5,
+   "all_spans": 82.8,
+   "char_recall": 87.0,
+   "char_precision": 2.2,
+   "median_chars_sent": 19955.0
+  },
+  {
+   "budget_chars": 20000,
+   "system": "original_3_passages",
+   "hit": 58.2,
+   "whole_clause": 56.0,
+   "all_spans": 45.2,
+   "char_recall": 50.8,
+   "char_precision": 8.5,
+   "median_chars_sent": 3020.0
+  },
+  {
+   "budget_chars": 20000,
+   "system": "random_passages",
+   "hit": 61.8,
+   "whole_clause": 57.6,
+   "all_spans": 48.8,
+   "char_recall": 53.3,
+   "char_precision": 1.3,
+   "median_chars_sent": 19499.5
+  }
+ ],
+ "paired_differences": [
+  {
+   "a": [
+    "hybrid",
+    3157
+   ],
+   "b": [
+    "frozen_baseline",
+    3157
+   ],
+   "metric": "hit",
+   "points": 17.7,
+   "ci95": [
+    14.2,
+    21.4
+   ]
+  },
+  {
+   "a": [
+    "hybrid",
+    3157
+   ],
+   "b": [
+    "frozen_baseline",
+    3157
+   ],
+   "metric": "whole_clause",
+   "points": 15.4,
+   "ci95": [
+    11.8,
+    18.7
+   ]
+  },
+  {
+   "a": [
+    "hybrid",
+    5000
+   ],
+   "b": [
+    "frozen_baseline",
+    5000
+   ],
+   "metric": "hit",
+   "points": 8.7,
+   "ci95": [
+    6.8,
+    10.6
+   ]
+  },
+  {
+   "a": [
+    "hybrid",
+    5000
+   ],
+   "b": [
+    "frozen_baseline",
+    5000
+   ],
+   "metric": "whole_clause",
+   "points": 6.7,
+   "ci95": [
+    4.7,
+    8.5
+   ]
+  },
+  {
+   "a": [
+    "hybrid",
+    10000
+   ],
+   "b": [
+    "frozen_baseline",
+    10000
+   ],
+   "metric": "hit",
+   "points": 5.6,
+   "ci95": [
+    4.1,
+    7.1
+   ]
+  },
+  {
+   "a": [
+    "hybrid",
+    10000
+   ],
+   "b": [
+    "frozen_baseline",
+    10000
+   ],
+   "metric": "whole_clause",
+   "points": 4.6,
+   "ci95": [
+    2.7,
+    6.3
+   ]
+  },
+  {
+   "a": [
+    "hybrid",
+    20000
+   ],
+   "b": [
+    "frozen_baseline",
+    20000
+   ],
+   "metric": "hit",
+   "points": 4.7,
+   "ci95": [
+    3.1,
+    6.8
+   ]
+  },
+  {
+   "a": [
+    "hybrid",
+    20000
+   ],
+   "b": [
+    "frozen_baseline",
+    20000
+   ],
+   "metric": "whole_clause",
+   "points": 3.2,
+   "ci95": [
+    1.5,
+    5.3
+   ]
+  },
+  {
+   "a": [
+    "lexical",
+    3157
+   ],
+   "b": [
+    "frozen_baseline",
+    3157
+   ],
+   "metric": "hit",
+   "points": 13.0,
+   "ci95": [
+    9.6,
+    16.6
+   ]
+  },
+  {
+   "a": [
+    "lexical",
+    3157
+   ],
+   "b": [
+    "frozen_baseline",
+    3157
+   ],
+   "metric": "whole_clause",
+   "points": 10.8,
+   "ci95": [
+    7.2,
+    14.3
+   ]
+  },
+  {
+   "a": [
+    "lexical",
+    5000
+   ],
+   "b": [
+    "frozen_baseline",
+    5000
+   ],
+   "metric": "hit",
+   "points": 4.6,
+   "ci95": [
+    2.6,
+    6.4
+   ]
+  },
+  {
+   "a": [
+    "lexical",
+    5000
+   ],
+   "b": [
+    "frozen_baseline",
+    5000
+   ],
+   "metric": "whole_clause",
+   "points": 3.5,
+   "ci95": [
+    1.6,
+    5.5
+   ]
+  },
+  {
+   "a": [
+    "lexical",
+    10000
+   ],
+   "b": [
+    "frozen_baseline",
+    10000
+   ],
+   "metric": "hit",
+   "points": 2.7,
+   "ci95": [
+    1.2,
+    4.3
+   ]
+  },
+  {
+   "a": [
+    "lexical",
+    10000
+   ],
+   "b": [
+    "frozen_baseline",
+    10000
+   ],
+   "metric": "whole_clause",
+   "points": 1.4,
+   "ci95": [
+    -0.2,
+    2.8
+   ]
+  },
+  {
+   "a": [
+    "lexical",
+    20000
+   ],
+   "b": [
+    "frozen_baseline",
+    20000
+   ],
+   "metric": "hit",
+   "points": 2.7,
+   "ci95": [
+    1.3,
+    4.6
+   ]
+  },
+  {
+   "a": [
+    "lexical",
+    20000
+   ],
+   "b": [
+    "frozen_baseline",
+    20000
+   ],
+   "metric": "whole_clause",
+   "points": 1.8,
+   "ci95": [
+    0.3,
+    3.6
+   ]
+  },
+  {
+   "a": [
+    "hybrid",
+    3157
+   ],
+   "b": [
+    "lexical",
+    3157
+   ],
+   "metric": "hit",
+   "points": 4.7,
+   "ci95": [
+    3.0,
+    6.4
+   ]
+  },
+  {
+   "a": [
+    "hybrid",
+    3157
+   ],
+   "b": [
+    "lexical",
+    3157
+   ],
+   "metric": "whole_clause",
+   "points": 4.6,
+   "ci95": [
+    3.0,
+    6.3
+   ]
+  },
+  {
+   "a": [
+    "hybrid",
+    5000
+   ],
+   "b": [
+    "lexical",
+    5000
+   ],
+   "metric": "hit",
+   "points": 4.1,
+   "ci95": [
+    2.4,
+    5.8
+   ]
+  },
+  {
+   "a": [
+    "hybrid",
+    5000
+   ],
+   "b": [
+    "lexical",
+    5000
+   ],
+   "metric": "whole_clause",
+   "points": 3.1,
+   "ci95": [
+    1.4,
+    4.7
+   ]
+  },
+  {
+   "a": [
+    "hybrid",
+    10000
+   ],
+   "b": [
+    "lexical",
+    10000
+   ],
+   "metric": "hit",
+   "points": 2.9,
+   "ci95": [
+    1.5,
+    4.3
+   ]
+  },
+  {
+   "a": [
+    "hybrid",
+    10000
+   ],
+   "b": [
+    "lexical",
+    10000
+   ],
+   "metric": "whole_clause",
+   "points": 3.2,
+   "ci95": [
+    1.9,
+    4.5
+   ]
+  },
+  {
+   "a": [
+    "hybrid",
+    20000
+   ],
+   "b": [
+    "lexical",
+    20000
+   ],
+   "metric": "hit",
+   "points": 2.0,
+   "ci95": [
+    1.0,
+    2.9
+   ]
+  },
+  {
+   "a": [
+    "hybrid",
+    20000
+   ],
+   "b": [
+    "lexical",
+    20000
+   ],
+   "metric": "whole_clause",
+   "points": 1.4,
+   "ci95": [
+    0.2,
+    2.6
+   ]
+  },
+  {
+   "a": [
+    "hybrid",
+    10000
+   ],
+   "b": [
+    "frozen_baseline",
+    20000
+   ],
+   "metric": "hit",
+   "points": -0.9,
+   "ci95": [
+    -2.7,
+    1.2
+   ]
+  },
+  {
+   "a": [
+    "hybrid",
+    10000
+   ],
+   "b": [
+    "frozen_baseline",
+    20000
+   ],
+   "metric": "whole_clause",
+   "points": -2.3,
+   "ci95": [
+    -4.3,
+    -0.1
+   ]
+  },
+  {
+   "a": [
+    "frozen_baseline",
+    3157
+   ],
+   "b": [
+    "original_3_passages",
+    3157
+   ],
+   "metric": "hit",
+   "points": 9.7,
+   "ci95": [
+    5.6,
+    13.9
+   ]
+  },
+  {
+   "a": [
+    "frozen_baseline",
+    3157
+   ],
+   "b": [
+    "original_3_passages",
+    3157
+   ],
+   "metric": "whole_clause",
+   "points": 8.4,
+   "ci95": [
+    4.6,
+    12.7
+   ]
+  }
+ ],
+ "ranking_of_600_char_windows": {
+  "lexical": {
+   "mrr": 44.8,
+   "hit@1": 33.8,
+   "hit@3": 50.0,
+   "hit@5": 56.8,
+   "hit@10": 65.4,
+   "precision@1": 33.8,
+   "precision@3": 21.9,
+   "precision@5": 16.3,
+   "precision@10": 10.7,
+   "recall@1": 19.2,
+   "recall@3": 33.5,
+   "recall@5": 40.0,
+   "recall@10": 49.4
+  },
+  "embedding": {
+   "mrr": 44.0,
+   "hit@1": 33.2,
+   "hit@3": 48.3,
+   "hit@5": 54.8,
+   "hit@10": 65.2,
+   "precision@1": 33.2,
+   "precision@3": 20.7,
+   "precision@5": 15.6,
+   "precision@10": 10.5,
+   "recall@1": 19.8,
+   "recall@3": 32.9,
+   "recall@5": 39.2,
+   "recall@10": 49.0
+  },
+  "hybrid": {
+   "mrr": 50.0,
+   "hit@1": 39.1,
+   "hit@3": 55.7,
+   "hit@5": 61.7,
+   "hit@10": 68.2,
+   "precision@1": 39.1,
+   "precision@3": 24.7,
+   "precision@5": 18.4,
+   "precision@10": 11.5,
+   "recall@1": 22.2,
+   "recall@3": 38.1,
+   "recall@5": 45.3,
+   "recall@10": 53.2
+  }
+ },
+ "by_category": [
+  {
+   "category": "Volume Restriction",
+   "questions": 17,
+   "frozen_baseline@10000": 52.9,
+   "hybrid@10000": 47.1,
+   "frozen_baseline@20000": 70.6,
+   "hybrid@20000": 70.6
+  },
+  {
+   "category": "Revenue/Profit Sharing",
+   "questions": 35,
+   "frozen_baseline@10000": 28.6,
+   "hybrid@10000": 54.3,
+   "frozen_baseline@20000": 60.0,
+   "hybrid@20000": 85.7
+  },
+  {
+   "category": "Non-Disparagement",
+   "questions": 7,
+   "frozen_baseline@10000": 57.1,
+   "hybrid@10000": 57.1,
+   "frozen_baseline@20000": 57.1,
+   "hybrid@20000": 100.0
+  },
+  {
+   "category": "Covenant Not To Sue",
+   "questions": 24,
+   "frozen_baseline@10000": 54.2,
+   "hybrid@10000": 58.3,
+   "frozen_baseline@20000": 75.0,
+   "hybrid@20000": 83.3
+  },
+  {
+   "category": "Exclusivity",
+   "questions": 33,
+   "frozen_baseline@10000": 63.6,
+   "hybrid@10000": 63.6,
+   "frozen_baseline@20000": 78.8,
+   "hybrid@20000": 81.8
+  },
+  {
+   "category": "Affiliate License-Licensor",
+   "questions": 6,
+   "frozen_baseline@10000": 66.7,
+   "hybrid@10000": 66.7,
+   "frozen_baseline@20000": 66.7,
+   "hybrid@20000": 83.3
+  },
+  {
+   "category": "Ip Ownership Assignment",
+   "questions": 23,
+   "frozen_baseline@10000": 52.2,
+   "hybrid@10000": 69.6,
+   "frozen_baseline@20000": 73.9,
+   "hybrid@20000": 82.6
+  },
+  {
+   "category": "Liquidated Damages",
+   "questions": 14,
+   "frozen_baseline@10000": 64.3,
+   "hybrid@10000": 71.4,
+   "frozen_baseline@20000": 78.6,
+   "hybrid@20000": 100.0
+  },
+  {
+   "category": "Joint Ip Ownership",
+   "questions": 7,
+   "frozen_baseline@10000": 71.4,
+   "hybrid@10000": 71.4,
+   "frozen_baseline@20000": 71.4,
+   "hybrid@20000": 85.7
+  },
+  {
+   "category": "No-Solicit Of Customers",
+   "questions": 7,
+   "frozen_baseline@10000": 57.1,
+   "hybrid@10000": 71.4,
+   "frozen_baseline@20000": 57.1,
+   "hybrid@20000": 71.4
+  },
+  {
+   "category": "Minimum Commitment",
+   "questions": 32,
+   "frozen_baseline@10000": 65.6,
+   "hybrid@10000": 71.9,
+   "frozen_baseline@20000": 84.4,
+   "hybrid@20000": 87.5
+  },
+  {
+   "category": "Competitive Restriction Exception",
+   "questions": 16,
+   "frozen_baseline@10000": 62.5,
+   "hybrid@10000": 75.0,
+   "frozen_baseline@20000": 68.8,
+   "hybrid@20000": 87.5
+  },
+  {
+   "category": "Warranty Duration",
+   "questions": 10,
+   "frozen_baseline@10000": 70.0,
+   "hybrid@10000": 80.0,
+   "frozen_baseline@20000": 80.0,
+   "hybrid@20000": 80.0
+  },
+  {
+   "category": "No-Solicit Of Employees",
+   "questions": 10,
+   "frozen_baseline@10000": 70.0,
+   "hybrid@10000": 80.0,
+   "frozen_baseline@20000": 80.0,
+   "hybrid@20000": 100.0
+  },
+  {
+   "category": "Rofr/Rofo/Rofn",
+   "questions": 17,
+   "frozen_baseline@10000": 70.6,
+   "hybrid@10000": 82.4,
+   "frozen_baseline@20000": 88.2,
+   "hybrid@20000": 88.2
+  },
+  {
+   "category": "Document Name",
+   "questions": 102,
+   "frozen_baseline@10000": 78.4,
+   "hybrid@10000": 83.3,
+   "frozen_baseline@20000": 82.4,
+   "hybrid@20000": 86.3
+  },
+  {
+   "category": "Third Party Beneficiary",
+   "questions": 6,
+   "frozen_baseline@10000": 66.7,
+   "hybrid@10000": 83.3,
+   "frozen_baseline@20000": 83.3,
+   "hybrid@20000": 100.0
+  },
+  {
+   "category": "Post-Termination Services",
+   "questions": 29,
+   "frozen_baseline@10000": 72.4,
+   "hybrid@10000": 86.2,
+   "frozen_baseline@20000": 86.2,
+   "hybrid@20000": 93.1
+  },
+  {
+   "category": "License Grant",
+   "questions": 50,
+   "frozen_baseline@10000": 88.0,
+   "hybrid@10000": 92.0,
+   "frozen_baseline@20000": 94.0,
+   "hybrid@20000": 98.0
+  },
+  {
+   "category": "Audit Rights",
+   "questions": 38,
+   "frozen_baseline@10000": 89.5,
+   "hybrid@10000": 92.1,
+   "frozen_baseline@20000": 92.1,
+   "hybrid@20000": 97.4
+  },
+  {
+   "category": "Change Of Control",
+   "questions": 26,
+   "frozen_baseline@10000": 88.5,
+   "hybrid@10000": 92.3,
+   "frozen_baseline@20000": 96.2,
+   "hybrid@20000": 100.0
+  },
+  {
+   "category": "Cap On Liability",
+   "questions": 44,
+   "frozen_baseline@10000": 86.4,
+   "hybrid@10000": 93.2,
+   "frozen_baseline@20000": 93.2,
+   "hybrid@20000": 95.5
+  },
+  {
+   "category": "Agreement Date",
+   "questions": 93,
+   "frozen_baseline@10000": 91.4,
+   "hybrid@10000": 93.5,
+   "frozen_baseline@20000": 91.4,
+   "hybrid@20000": 96.8
+  },
+  {
+   "category": "Insurance",
+   "questions": 32,
+   "frozen_baseline@10000": 81.2,
+   "hybrid@10000": 93.8,
+   "frozen_baseline@20000": 93.8,
+   "hybrid@20000": 100.0
+  },
+  {
+   "category": "Non-Transferable License",
+   "questions": 22,
+   "frozen_baseline@10000": 100.0,
+   "hybrid@10000": 95.5,
+   "frozen_baseline@20000": 100.0,
+   "hybrid@20000": 100.0
+  },
+  {
+   "category": "Non-Compete",
+   "questions": 23,
+   "frozen_baseline@10000": 56.5,
+   "hybrid@10000": 95.7,
+   "frozen_baseline@20000": 87.0,
+   "hybrid@20000": 100.0
+  },
+  {
+   "category": "Effective Date",
+   "questions": 70,
+   "frozen_baseline@10000": 91.4,
+   "hybrid@10000": 98.6,
+   "frozen_baseline@20000": 97.1,
+   "hybrid@20000": 98.6
+  },
+  {
+   "category": "Governing Law",
+   "questions": 83,
+   "frozen_baseline@10000": 97.6,
+   "hybrid@10000": 98.8,
+   "frozen_baseline@20000": 97.6,
+   "hybrid@20000": 98.8
+  },
+  {
+   "category": "Parties",
+   "questions": 102,
+   "frozen_baseline@10000": 100.0,
+   "hybrid@10000": 100.0,
+   "frozen_baseline@20000": 100.0,
+   "hybrid@20000": 100.0
+  },
+  {
+   "category": "Expiration Date",
+   "questions": 78,
+   "frozen_baseline@10000": 96.2,
+   "hybrid@10000": 100.0,
+   "frozen_baseline@20000": 96.2,
+   "hybrid@20000": 100.0
+  },
+  {
+   "category": "Termination For Convenience",
+   "questions": 29,
+   "frozen_baseline@10000": 100.0,
+   "hybrid@10000": 100.0,
+   "frozen_baseline@20000": 100.0,
+   "hybrid@20000": 100.0
+  },
+  {
+   "category": "Anti-Assignment",
+   "questions": 72,
+   "frozen_baseline@10000": 95.8,
+   "hybrid@10000": 100.0,
+   "frozen_baseline@20000": 100.0,
+   "hybrid@20000": 100.0
+  },
+  {
+   "category": "Affiliate License-Licensee",
+   "questions": 12,
+   "frozen_baseline@10000": 100.0,
+   "hybrid@10000": 100.0,
+   "frozen_baseline@20000": 100.0,
+   "hybrid@20000": 100.0
+  },
+  {
+   "category": "Uncapped Liability",
+   "questions": 13,
+   "frozen_baseline@10000": 92.3,
+   "hybrid@10000": 100.0,
+   "frozen_baseline@20000": 92.3,
+   "hybrid@20000": 100.0
+  },
+  {
+   "category": "Irrevocable Or Perpetual License",
+   "questions": 13,
+   "frozen_baseline@10000": 92.3,
+   "hybrid@10000": 100.0,
+   "frozen_baseline@20000": 100.0,
+   "hybrid@20000": 100.0
+  },
+  {
+   "category": "Most Favored Nation",
+   "questions": 3,
+   "frozen_baseline@10000": 100.0,
+   "hybrid@10000": 100.0,
+   "frozen_baseline@20000": 100.0,
+   "hybrid@20000": 100.0
+  },
+  {
+   "category": "Renewal Term",
+   "questions": 26,
+   "frozen_baseline@10000": 100.0,
+   "hybrid@10000": 100.0,
+   "frozen_baseline@20000": 100.0,
+   "hybrid@20000": 100.0
+  },
+  {
+   "category": "Notice Period To Terminate Renewal",
+   "questions": 16,
+   "frozen_baseline@10000": 93.8,
+   "hybrid@10000": 100.0,
+   "frozen_baseline@20000": 100.0,
+   "hybrid@20000": 100.0
+  },
+  {
+   "category": "Unlimited/All-You-Can-Eat-License",
+   "questions": 3,
+   "frozen_baseline@10000": 66.7,
+   "hybrid@10000": 100.0,
+   "frozen_baseline@20000": 66.7,
+   "hybrid@20000": 100.0
+  },
+  {
+   "category": "Source Code Escrow",
+   "questions": 1,
+   "frozen_baseline@10000": 100.0,
+   "hybrid@10000": 100.0,
+   "frozen_baseline@20000": 100.0,
+   "hybrid@20000": 100.0
+  }
+ ],
+ "without_near_duplicates_of_dev": {
+  "removed_contracts": 8,
+  "by_budget": [
+   {
+    "budget_chars": 3157,
+    "system": "frozen_baseline",
+    "hit": 57.8,
+    "whole_clause": 54.7,
+    "all_spans": 45.3,
+    "char_recall": 49.0,
+    "char_precision": 4.1,
+    "median_chars_sent": 3103.0
+   },
+   {
+    "budget_chars": 3157,
+    "system": "hybrid",
+    "hit": 75.6,
+    "whole_clause": 69.7,
+    "all_spans": 59.6,
+    "char_recall": 64.6,
+    "char_precision": 6.5,
+    "median_chars_sent": 3151.0
+   },
+   {
+    "budget_chars": 3157,
+    "system": "lexical",
+    "hit": 71.1,
+    "whole_clause": 65.3,
+    "all_spans": 56.3,
+    "char_recall": 60.4,
+    "char_precision": 5.7,
+    "median_chars_sent": 3140.0
+   },
+   {
+    "budget_chars": 5000,
+    "system": "frozen_baseline",
+    "hit": 73.6,
+    "whole_clause": 70.9,
+    "all_spans": 59.0,
+    "char_recall": 64.9,
+    "char_precision": 4.7,
+    "median_chars_sent": 4918.0
+   },
+   {
+    "budget_chars": 5000,
+    "system": "hybrid",
+    "hit": 82.4,
+    "whole_clause": 77.5,
+    "all_spans": 67.7,
+    "char_recall": 72.9,
+    "char_precision": 5.3,
+    "median_chars_sent": 4993.0
+   },
+   {
+    "budget_chars": 5000,
+    "system": "lexical",
+    "hit": 78.4,
+    "whole_clause": 74.5,
+    "all_spans": 64.2,
+    "char_recall": 69.0,
+    "char_precision": 4.9,
+    "median_chars_sent": 4978.0
+   },
+   {
+    "budget_chars": 10000,
+    "system": "frozen_baseline",
+    "hit": 83.9,
+    "whole_clause": 81.2,
+    "all_spans": 70.5,
+    "char_recall": 76.5,
+    "char_precision": 3.5,
+    "median_chars_sent": 9580.5
+   },
+   {
+    "budget_chars": 10000,
+    "system": "hybrid",
+    "hit": 89.3,
+    "whole_clause": 85.7,
+    "all_spans": 77.4,
+    "char_recall": 81.8,
+    "char_precision": 3.5,
+    "median_chars_sent": 9991.5
+   },
+   {
+    "budget_chars": 10000,
+    "system": "lexical",
+    "hit": 86.7,
+    "whole_clause": 82.6,
+    "all_spans": 73.2,
+    "char_recall": 78.5,
+    "char_precision": 3.3,
+    "median_chars_sent": 9973.0
+   },
+   {
+    "budget_chars": 20000,
+    "system": "frozen_baseline",
+    "hit": 90.2,
+    "whole_clause": 87.9,
+    "all_spans": 79.0,
+    "char_recall": 84.0,
+    "char_precision": 2.6,
+    "median_chars_sent": 17717.5
+   },
+   {
+    "budget_chars": 20000,
+    "system": "hybrid",
+    "hit": 94.9,
+    "whole_clause": 90.9,
+    "all_spans": 85.4,
+    "char_recall": 89.0,
+    "char_precision": 2.3,
+    "median_chars_sent": 19980.0
+   },
+   {
+    "budget_chars": 20000,
+    "system": "lexical",
+    "hit": 93.0,
+    "whole_clause": 89.9,
+    "all_spans": 82.8,
+    "char_recall": 87.2,
+    "char_precision": 2.2,
+    "median_chars_sent": 19950.0
+   }
+  ]
+ },
+ "environment": {
+  "command": "python -m benchmarks.retrieval --cuad .local/cuad/data --split test --workers 2",
+  "commit": "7949a323b48460624eee9f5487b6c4571b60f7b3",
+  "uncommitted_changes": false,
+  "measured_at": "2026-12-23T20:19:47+00:00",
+  "python": "3.13.18",
+  "os": "Linux-6.18.44-fc-v5705-x86_64-with-glibc2.39",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+  "cpu_count": 4,
+  "packages": {
+   "numpy": "2.5.5",
+   "onnxruntime": "1.32.0",
+   "tokenizers": "0.23.3",
+   "fastapi": "0.162.0",
+   "uvicorn": "0.54.0",
+   "sqlalchemy": "2.1.6"
+  }
+ }
+}

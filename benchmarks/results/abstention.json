@@ -1,0 +1,52 @@
+{
+ "stage": "abstention_from_retrieval",
+ "dataset": "fit on CUAD v1 dev, scored on test",
+ "questions": 4182,
+ "answerable": 1244,
+ "signals": [
+  "best_similarity",
+  "similarity_margin",
+  "best_lexical",
+  "question_words_found"
+ ],
+ "weights": [
+  0.587,
+  0.316,
+  -0.515,
+  0.748
+ ],
+ "test_auroc_pooled": 0.782,
+ "test_auroc_clause_frequency_only": 0.836,
+ "test_auroc_within_clause_type": 0.789,
+ "clause_types_scored": 35,
+ "test_auroc_within_clause_type_document_length_only": 0.735,
+ "dev_auroc_within_clause_type": 0.762,
+ "single_signals_within_clause_type": {
+  "best_similarity": 0.785,
+  "similarity_margin": 0.721,
+  "best_lexical": 0.801,
+  "question_words_found": 0.792
+ },
+ "at_dev_threshold_keeping_95_percent": {
+  "answerable_kept": 94.3,
+  "unanswerable_declined": 32.5
+ },
+ "environment": {
+  "command": "python -m benchmarks.abstention --cuad .local/cuad/data",
+  "commit": "7949a323b48460624eee9f5487b6c4571b60f7b3",
+  "uncommitted_changes": false,
+  "measured_at": "2026-12-23T20:19:56+00:00",
+  "python": "3.13.18",
+  "os": "Linux-6.18.44-fc-v5705-x86_64-with-glibc2.39",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+  "cpu_count": 4,
+  "packages": {
+   "numpy": "2.5.5",
+   "onnxruntime": "1.32.0",
+   "tokenizers": "0.23.3",
+   "fastapi": "0.162.0",
+   "uvicorn": "0.54.0",
+   "sqlalchemy": "2.1.6"
+  }
+ }
+}

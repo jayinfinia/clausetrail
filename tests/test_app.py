@@ -48,6 +48,12 @@ class AppTests(unittest.TestCase):
         result=self.approve(rid); self.assertEqual(result.status_code,200,result.text)
         due=self.client.get('/api/dashboard').json()['deadlines']
         self.assertEqual(len(due),3); self.assertIn('2027-01-29',[d['date'] for d in due])
+    def test_metrics_need_a_reviewer_and_hold_no_content(self):
+        from backend import metrics
+        metrics.reset(); self.processed()
+        self.client.post('/api/questions',json={'question':'Is redistribution prohibited?','mode':'evidence'})
+        body=self.client.get('/api/metrics'); self.assertEqual(body.json()['since_start']['questions']['outcomes'],{'evidence_only':1})
+        self.assertNotIn('redistribution',body.text.lower()); self.login('sam'); self.assertEqual(self.client.get('/api/metrics').status_code,403)
     def test_duplicate_same_scope_only(self):
         a=self.upload(); b=self.upload(); c=self.upload(scope='legal')
         self.assertTrue(b['duplicate']); self.assertEqual(a['id'],b['id']); self.assertNotEqual(a['id'],c['id'])

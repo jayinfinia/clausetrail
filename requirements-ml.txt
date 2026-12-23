@@ -1,4 +1,4 @@
-# Optional: local embeddings for hybrid search (see docs/EVALUATION.md). numpy is also needed by benchmarks/.
+# Optional: local embeddings for hybrid search. See docs/EVALUATION.md.
 numpy==2.5.5
 onnxruntime==1.32.0
 onnx==1.24.0

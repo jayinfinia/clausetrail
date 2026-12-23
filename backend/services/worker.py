@@ -7,6 +7,7 @@ import threading
 import time
 from datetime import timedelta
 from pathlib import Path
+from types import SimpleNamespace
 from sqlalchemy import select, update
 from backend import config
 from backend.db import Session, Job, Record, now, migrate
@@ -15,6 +16,7 @@ from backend import tagging
 import os
 import re
 from backend.services.parsers import MAX_PAGES
+from backend.services import retrieval
 
 class ParseFailed(Exception):
     """The parser subprocess reported a content-free error code."""
@@ -81,6 +83,7 @@ def process_one():
         with Session() as db:
             job, record=db.get(Job,jid),db.get(Record,rid)
             if record and not record.deleted:
+                if record.blocks and record.blocks!=parsed['blocks']: retrieval.forget(record)  # a retry may read the text differently
                 record.blocks=parsed['blocks']; record.proposals=proposals; record.status='needs_review'
                 imported={'engine':parsed.get('engine',''),'warnings':parsed.get('warnings',[])[:20]}
                 if parsed.get('ocr_pages'): imported['ocr_pages']=parsed['ocr_pages'][:MAX_PAGES]
@@ -92,6 +95,7 @@ def process_one():
             else:
                 job.status='cancelled'
             job.updated=now(); db.commit()
+            if job.status=='completed': warm(record,rid)
     except Exception as exc:
         # Parser codes are fixed, content-free strings; anything else gets a generic message.
         code=str(exc) if isinstance(exc,ParseFailed) and re.fullmatch(r'[a-z0-9_]{3,80}',str(exc)) else 'processing_failed_check_format_or_local_model'
@@ -102,6 +106,17 @@ def process_one():
                 record.status='failed'
             db.commit()
     return True
+
+def warm(record,rid):
+    """Index and embed after import. Never fails the import: questions compute what is missing."""
+    text=SimpleNamespace(blocks=record.blocks)
+    try:
+        retrieval.warm(text)
+        with Session() as db:
+            current=db.get(Record,rid)
+            if not current or current.deleted: retrieval.forget(text)  # deleted while embedding: leave nothing behind
+    except Exception:
+        pass
 
 def sweep():
     cutoff=time.time()-3600

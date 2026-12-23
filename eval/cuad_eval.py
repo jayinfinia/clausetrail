@@ -145,7 +145,8 @@ RETRIEVAL_CONFIGS = {  # name -> keyword arguments for backend.services.retrieva
 
 
 def eval_retrieval(contracts, split='test'):
-    from backend.services.retrieval import retrieve
+    # Frozen: this stage reproduces the published 58.2% and 90.2%. The current retriever is measured in benchmarks/retrieval.py.
+    from benchmarks.frozen.retrieval_334ee4f import retrieve
     rng = random.Random(SEED)
     systems = (*RETRIEVAL_CONFIGS, 'first_passages', 'random_passages')
     q_hit = {s: [] for s in systems}; q_all = {s: [] for s in systems}; span_hit = {s: [0, 0] for s in systems}

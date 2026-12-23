@@ -22,7 +22,7 @@ for s in dev test; do for v in int8 fp32; do python -m eval.passages $C $M --spl
 | `latency.json` | `python -m benchmarks.latency $C $M --trials 3` | One question at a time, each system alone in its own process |
 | `load.json` | `python -m benchmarks.load $C $M --baseline .local/baseline` | The running HTTP app at 1, 4 and 16 clients |
 | `abstention.json` | `python -m benchmarks.abstention $C` | Whether retrieval scores reveal that a clause is absent |
-| `answers_*.json`, `answer_correctness_*.json` | `python -m benchmarks.answers run`, then `grade` | End-to-end answers with a local model, graded by a person. **Not run yet** |
+| `answers_*.json`, `answer_correctness_*.json` | `python -m benchmarks.answers run`, then `grade` | End-to-end answers with a local model, graded by a person. The run is done, **grading is not**. The home folder in the recorded command was shortened to `~` |
 
 `eval/results/` holds the earlier stages (quote check, redaction, extraction and the original retrieval run), produced by `eval/cuad_eval.py`.
 
@@ -42,4 +42,4 @@ for s in dev test; do for v in int8 fp32; do python -m eval.passages $C $M --spl
 - The original author had already looked at test results while developing the frozen version. The new settings were chosen on dev and committed (ed0744f) before the test split was measured.
 - 8 of the 102 test contracts share more than 20% of their 8-word runs with a dev contract. Results without them are in `retrieval_test.json` and differ by at most about half a point.
 - Timings come from one shared 4-core cloud machine. The load generator runs on the same machine as the server, so real throughput may differ.
-- Nothing here measures whether an answer is correct.
+- Nothing here measures whether an answer is correct, until the end-to-end answers are graded.

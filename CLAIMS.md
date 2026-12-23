@@ -15,9 +15,9 @@ Only VERIFIED rows may appear in a resume as measured results. A row is VERIFIED
 | 7 | At 16 concurrent clients, evidence search rose from 27 to 101 requests per second and p95 fell from 801 to 263 ms, with no errors | VERIFIED | `load.json` | `questions()` and `access_state()` in `backend/api/main.py` |
 | 8 | The quote check accepted 0 of 6,461 altered or borrowed quotes and rejected 0 of 4,862 genuine ones | VERIFIED | `eval/results/quote_guard.json` | `backend/services/quotes.py` |
 | 9 | Redaction rules caught 1,326 of 1,326 injected values in 13 layouts | VERIFIED, as a regression suite | `eval/results/redaction.json` | `backend/redaction/` |
-| 10 | With qwen2.5:7b, 17 of 20 absent-clause questions were declined and 12 of 20 answerable ones cited the annotated clause | NEEDS HUMAN VALIDATION. 40 questions, old retriever, not rerun in this audit | `eval/results/live.json` | `backend/services/grounded_qa.py` |
-| 11 | Share of answers that are correct | PROPOSED. Never measured | none yet | `benchmarks/answers.py` |
-| 12 | Hybrid search improves end-to-end answers | PROPOSED. Never measured | none yet | `benchmarks/answers.py` |
+| 10 | End to end with qwen2.5:7b and hybrid search at a 20,000-character budget, on 100 held-out questions: 44 of 50 absent-clause questions declined (88%, interval 76 to 94), and 26 of 50 answerable ones answered with a citation on the annotated clause (52%, interval 39 to 65) | VERIFIED. Not a correctness figure | `benchmarks/results/answers_hybrid.json` | `benchmarks/answers.py`, `backend/services/grounded_qa.py` |
+| 11 | Share of answers that are correct | PROPOSED. The 100 answers exist but nobody has graded them | none yet | `benchmarks/answers.py` |
+| 12 | Hybrid search improves end-to-end answers | PROPOSED. Not shown. The previous retriever was not run on the same 100 questions | none yet | `benchmarks/answers.py` |
 
 ## Results that must be told with the good ones
 
@@ -28,6 +28,10 @@ Only VERIFIED rows may appear in a resume as measured results. A row is VERIFIED
 - **Trained rerankers gave no clear gain.** Boosted trees were within 1 point of rank fusion on hit rate, ahead by up to 2.0 points on whole clauses, and had a lower hit rate on clause types they had not seen (`experiments_dev.json`).
 - **Retrieval scores cannot decide abstention.** At a threshold keeping 94.3% of answerable questions, only 32.5% of absent-clause questions were declined (`abstention.json`).
 - **The frozen version sent slightly less text under the 20,000 cap** (median 17,748 characters against 19,981), because it hit a passage limit and sent overlapping text. Part of claim 1 is that the new version fills its budget.
+
+- **The model leaves many answerable questions unanswered.** With the clause present, it answered 36 of 50 (72%). Ten of those 36 did not cite the annotated clause. With the clause absent, it still answered 6 of 50.
+- **No end-to-end gain is shown.** The earlier 40-question run with the previous retriever had 12 of 20 answers citing the annotated clause (60%) and 17 of 20 absent clauses declined (85%), in `eval/results/live.json`. The questions differ and the intervals overlap, so the two runs cannot be ranked either way.
+- **Answers are slow on a laptop.** Median 35.4 s and p95 67.7 s per question on an Apple M4 Pro.
 
 ## Claims not to make
 

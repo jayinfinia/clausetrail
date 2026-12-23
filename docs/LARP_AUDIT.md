@@ -41,7 +41,7 @@ So the honest description is: at an equal small budget, tuning was worth about 1
 | Quantization | Missing | int8 against fp32 measured |
 | Performance monitoring | Missing | `/api/metrics` |
 | Load and latency benchmarks | Missing | Added |
-| Answer correctness | Missing. Only "cites the annotated clause" existed | Harness and grading sheet added. **Not measured yet** |
+| Answer correctness | Missing. Only "cites the annotated clause" existed | 100-question run done and grading sheet written. **Not graded yet** |
 | Reproducible experiment records | Partial | Command, commit, machine and versions in every result |
 
 ## Release checklist
@@ -50,7 +50,7 @@ So the honest description is: at an equal small budget, tuning was worth about 1
 - [x] Automated tests pass
 - [x] Retrieval, latency, memory and load measured against a frozen baseline
 - [x] Negative results and limits documented
-- [ ] End-to-end run with a local model on at least 100 questions
+- [x] End-to-end run with a local model on at least 100 questions
 - [ ] Answers graded by a person
 - [ ] Hybrid search tried with a real agreement collection. CUAD tests one contract at a time
 - [ ] Jay has completed the ownership exercises in INTERVIEW_GUIDE.md

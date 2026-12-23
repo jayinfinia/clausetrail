@@ -92,7 +92,19 @@ The previous version had no cache, so its two columns are alike. int8 and fp32 r
 
 Part of this gain is not search: the question endpoint used to parse every accessible contract twice per request. No answer model runs in these tests.
 
-**Not measured:** answer correctness. `python -m benchmarks.answers` runs the full pipeline with a local model and writes a sheet for a person to grade.
+**End to end with a local model** (qwen2.5:7b through Ollama, hybrid search, 20,000-character budget, 100 seeded questions from the held-out contracts, Apple M4 Pro, no errors; `benchmarks/results/answers_hybrid.json`):
+
+| Outcome | Count | 95% interval |
+|---|---|---|
+| Clause present: gave an answer | 36 of 50 (72%) | 58.3 to 82.5 |
+| Clause present: gave an answer citing the annotated clause | 26 of 50 (52%) | 38.5 to 65.2 |
+| Clause absent: declined | 44 of 50 (88%) | 76.2 to 94.4 |
+
+Declined includes replies that only show quotes (5 of the 44). The model drafted 151 claims and the checks dropped 98: 68 off question, 15 with a quote not found, 12 unsupported, 3 with a number missing from the evidence. Time per question was 35.4 s at the median, 67.7 s at p95.
+
+This run does not show that hybrid search improves answers. The previous retriever was not run on these questions, and the older 40-question run used a different sample.
+
+**Not measured:** answer correctness. The answers are waiting for a person to grade them, then `python -m benchmarks.answers grade --retriever hybrid` computes the result.
 
 ## 1. Retrieval (previous version)
 

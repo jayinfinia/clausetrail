@@ -29,11 +29,11 @@ Evaluated on the official test split of [CUAD](https://www.atticusprojectai.org/
 | Quote check: altered or borrowed quotes accepted | **0 of 6,461** (genuine quotes rejected: 0 of 4,862) |
 | Redaction: injected SSNs, tax IDs, card and account numbers, birth dates caught | **1,326 of 1,326**, with 9 flags on 4.8M characters of clean text, all real account or tax numbers |
 | Default extractor on real contracts | Abstains on 99.7% of fields instead of guessing |
-| End to end with a local 7B model (qwen2.5:7b, 40 questions) | Correctly declined **85%** of questions whose clause is absent; answered **60%** of answerable questions with a citation on the annotated clause |
+| End to end with a local 7B model (qwen2.5:7b, 100 questions, hybrid search, 20,000-character budget) | Declined **88%** of questions whose clause is absent; answered **52%** of answerable questions with a citation on the annotated clause |
 
 ![Hit rate by context budget](docs/img/hit_rate_by_budget.svg)
 
-**Hit rate is not answer accuracy.** It says the right clause was in the text sent to the model. Hit rates are comparable only at the same context budget. The end-to-end sample is small (95% intervals of roughly ±20 points), was run with the previous retriever, and correctness has not been graded yet. What is proven and what is not: **[CLAIMS.md](CLAIMS.md)**.
+**Hit rate is not answer accuracy.** It says the right clause was in the text sent to the model. Hit rates are comparable only at the same context budget. The end-to-end sample is small (95% intervals up to ±13 points), and correctness has not been graded yet. What is proven and what is not: **[CLAIMS.md](CLAIMS.md)**.
 
 ## Features
 

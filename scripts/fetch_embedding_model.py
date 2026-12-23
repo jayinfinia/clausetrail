@@ -7,6 +7,7 @@ The model is sentence-transformers/all-MiniLM-L6-v2 (Apache-2.0) exported to ONN
 import argparse
 import hashlib
 import shutil
+import ssl
 import tarfile
 import tempfile
 import urllib.request
@@ -16,6 +17,14 @@ URL='https://chroma-onnx-models.s3.amazonaws.com/all-MiniLM-L6-v2/onnx.tar.gz'
 SHA256='913d7300ceae3b2dbc2c50d1de4baacab4be7b9380491c27fab7418616a16ec3'
 FILES=('model.onnx','tokenizer.json','config.json')
 
+def certificates():
+    """Python from python.org on macOS ships without root certificates; certifi comes with httpx."""
+    context=ssl.create_default_context()
+    if not context.cert_store_stats()['x509_ca']:
+        import certifi
+        context.load_verify_locations(certifi.where())
+    return context
+
 def main():
     ap=argparse.ArgumentParser(description=__doc__,formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--out',default='.local/models/all-MiniLM-L6-v2'); ap.add_argument('--archive',help='use an already downloaded onnx.tar.gz')
@@ -23,7 +32,7 @@ def main():
     with tempfile.TemporaryDirectory() as tmp:
         archive=Path(args.archive) if args.archive else Path(tmp)/'onnx.tar.gz'
         if not args.archive:
-            with urllib.request.urlopen(URL,timeout=120) as response,open(archive,'wb') as f:shutil.copyfileobj(response,f)
+            with urllib.request.urlopen(URL,timeout=120,context=certificates()) as response,open(archive,'wb') as f:shutil.copyfileobj(response,f)
         found=hashlib.sha256(archive.read_bytes()).hexdigest()
         if found!=SHA256:raise SystemExit(f'Checksum mismatch ({found}); nothing was installed')
         with tarfile.open(archive) as tar:

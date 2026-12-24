@@ -56,7 +56,7 @@ def main():
         for name in args.systems:
             with tempfile.TemporaryDirectory() as data:
                 env = {**os.environ, 'DATA_DIR': data, 'EMBEDDING_MODEL_DIR': args.models, 'EMBEDDING_VARIANT': 'int8'}
-                done = subprocess.run([sys.executable, '-m', 'benchmarks.collection_latency', '--cuad', args.cuad, '--models', args.models, '--questions', str(args.questions), '--child', name, '--size', str(size)], env=env, capture_output=True, text=True)
+                done = subprocess.run([sys.executable, '-m', 'benchmarks.collection_latency', '--cuad', args.cuad, '--models', args.models, '--questions', str(args.questions), '--child', name, '--size', str(size)], check=False, env=env, capture_output=True, text=True)
                 if done.returncode: sys.exit(done.stderr)
                 rows.append(json.loads(done.stdout.strip().splitlines()[-1])); print(rows[-1], flush=True)
     if not args.dry: write('collection_latency', {'stage': 'collection latency', 'dataset': 'CUAD v1 test split, plus dev contracts above 102', 'context_budget_chars': 20000, 'seed': SEED, 'systems': rows})

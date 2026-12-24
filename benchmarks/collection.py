@@ -27,7 +27,7 @@ BUDGETS = (10000, 20000)
 
 def party_name(contract):
     """'ANTARES PHARMA, INC.' -> 'Antares Pharma'; None when no annotated party looks like a company name."""
-    for start, end, text in next(q['answers'] for q in contract['qas'] if q['category'] == 'Parties'):
+    for *_, text in next(q['answers'] for q in contract['qas'] if q['category'] == 'Parties'):
         text = re.sub(r'\s+', ' ', text).strip(' ,."“”()'); m = COMPANY.search(text)
         name = text[:m.start()].strip(' ,.') if m else ''
         while (again := re.search(rf"[\s,]+{SUFFIX}\.?$", name, re.I)): name = name[:again.start()]

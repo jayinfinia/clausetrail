@@ -48,7 +48,7 @@ def pick_model():
     try:
         names = [m.get('name', '') for m in _call('/api/tags').get('models', [])]
     except Exception:
-        raise Unavailable('Ollama is not running on this computer')
+        raise Unavailable('Ollama is not running on this computer') from None
     if wanted:
         if wanted in names or wanted + ':latest' in names:
             return wanted
@@ -90,7 +90,7 @@ def detector(model=None):
                 reply = _call('/api/chat', body, timeout=180)
                 items = json.loads(reply['message']['content']).get('items', [])
             except Exception:
-                raise Unavailable('the local model did not return a usable answer')
+                raise Unavailable('the local model did not return a usable answer') from None
             found += [(str(i.get('text', '')), str(i.get('category', '')).upper()) for i in items if isinstance(i, dict)]
         return found
     run.model = model

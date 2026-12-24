@@ -36,7 +36,7 @@ def windows(cuad, size, stride):
 def expansion(cuad, name):
     from backend.services import embeddings, retrieval
     out = defaultdict(list)
-    for contract, record, index, vectors, questions in list(contracts_with_vectors(cuad, 'dev', 'int8'))[::4]:
+    for contract, record, _index, vectors, questions in list(contracts_with_vectors(cuad, 'dev', 'int8'))[::4]:
         embeddings.similarities = lambda q, _: (vectors @ questions[q]).tolist()
         for qa in contract['qas']:
             if qa['answers']:

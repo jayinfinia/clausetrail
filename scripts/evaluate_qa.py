@@ -7,7 +7,7 @@ from backend.services.extraction import extract
 from backend.services.parsers import parse
 from backend.services.qa_provider import readiness
 
-CASES=[
+CASES:list[dict]=[
  {'id':'transfer','text':'The recipient may transfer samples to a third party only with prior written consent from the provider.','question':'Can the recipient share samples with a third party?','expect':'answered','terms':['consent','written']},
  {'id':'survival','text':'The confidentiality obligation continues for five years after this agreement terminates.','question':'Does confidentiality continue after termination?','expect':'answered','terms':['five','5']},
  {'id':'return','text':'Upon written request from the provider, all unused samples must be returned within 30 days.','question':'When must unused samples be returned?','expect':'answered','terms':['30','request']},
@@ -71,7 +71,7 @@ def probe_support():
         try:
             verdicts=Verification.model_validate(qa_provider.chat(VERIFY,payload,Verification.model_json_schema())).verdicts
             got=len(verdicts)==1 and verdicts[0].supported and verdicts[0].answers_question
-        except Exception as exc:
+        except Exception:
             got=None
         result={'probe':claim[:60],'should_pass':want,'passed_check':got};results.append(result);print(json.dumps(result),flush=True)
     return {'false_accepts':sum(r['passed_check'] is True and not r['should_pass'] for r in results),'false_rejects':sum(r['passed_check'] is not True and r['should_pass'] for r in results),'probes':len(results)}

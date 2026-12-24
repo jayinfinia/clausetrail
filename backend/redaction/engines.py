@@ -53,7 +53,7 @@ def _words_to_text(words):
 
 def _span_rects(words, offsets, spans, pad=2):
     rects = []
-    for s, e, cat, src in spans:
+    for s, e, cat, _src in spans:
         hit = [w for w, (a, b) in zip(words, offsets) if a < e and b > s]
         by_line = {}
         for w in hit:
@@ -68,7 +68,7 @@ def ocr_words(png_path):
     if not shutil.which('tesseract'):
         raise RuntimeError('Tesseract is not installed; scanned PDFs cannot be read (brew install tesseract)')
     env = {**os.environ, 'OMP_THREAD_LIMIT': '1'}  # one core per page; files run in parallel
-    out = subprocess.run(['tesseract', png_path, 'stdout', '--psm', '3', 'tsv'], capture_output=True, text=True, timeout=180, env=env)
+    out = subprocess.run(['tesseract', png_path, 'stdout', '--psm', '3', 'tsv'], capture_output=True, text=True, timeout=180, env=env, check=False)
     words = []
     for row in csv.DictReader(io.StringIO(out.stdout), delimiter='\t', quoting=csv.QUOTE_NONE):
         t = (row.get('text') or '').strip()
@@ -91,7 +91,7 @@ def redact_pdf(data, policy, llm=None):
             text, offs = _words_to_text(words)
             spans, warn = detect.find(text, policy, llm)
             # Tight boxes: a padded box would also remove a letter of the neighbouring word.
-            for x0, y0, x1, y1, cat in _span_rects(words, offs, spans, pad=0):
+            for x0, y0, x1, y1, _cat in _span_rects(words, offs, spans, pad=0):
                 page.add_redact_annot(pymupdf.Rect(x0 + 0.3, y0, x1 - 0.3, y1), fill=(0, 0, 0))
             page.apply_redactions(images=pymupdf.PDF_REDACT_IMAGE_PIXELS)
             out.insert_pdf(src, from_page=page.number, to_page=page.number)
@@ -104,7 +104,7 @@ def redact_pdf(data, policy, llm=None):
                 words = ocr_words(png)
             text, offs = _words_to_text(words)
             spans, warn = detect.find(text, policy, llm)
-            for x0, y0, x1, y1, cat in _span_rects(words, offs, spans, pad=6):
+            for x0, y0, x1, y1, _cat in _span_rects(words, offs, spans, pad=6):
                 pix.set_rect(pymupdf.IRect(int(x0), int(y0), int(x1), int(y1)) & pix.irect, (0, 0, 0))
             new = out.new_page(width=page.rect.width, height=page.rect.height)
             new.insert_image(new.rect, stream=pix.tobytes('jpeg', jpg_quality=85))

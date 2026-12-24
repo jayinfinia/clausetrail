@@ -6,7 +6,7 @@ import tempfile
 os.environ.setdefault('DATA_DIR', tempfile.mkdtemp(prefix='clausetrail-tests-'))
 import unittest
 from types import SimpleNamespace
-from unittest.mock import MagicMock, patch
+from unittest.mock import patch
 
 import httpx
 
@@ -42,7 +42,7 @@ def run(replies, records=None, question='Can the materials be transferred to a t
 
 class QuoteTypographyTests(unittest.TestCase):
     SOURCE = ('The Recipient shall “promptly” return all confi-\ndential materials – including copies — '
-              'within thirty (30) days.\nNon-\nexclusive licence. Recip­ient​ keeps records.')
+              'within thirty (30) days.\nNon-\nexclusive licence. Recip­ient\u200b keeps records.')
 
     def test_glyph_hyphenation_and_invisible_characters_match(self):
         for quote in ['shall "promptly" return all confidential materials - including copies - within thirty (30) days.',

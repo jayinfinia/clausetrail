@@ -1,0 +1,61 @@
+{
+ "stage": "regression",
+ "dataset": "CUAD v1 dev split, fixed sample",
+ "embedding": "all-MiniLM-L6-v2 int8",
+ "seed": 20261113,
+ "contracts": 40,
+ "questions": 565,
+ "quality": [
+  {
+   "system": "lexical",
+   "budget_chars": 3157,
+   "hit": 70.27,
+   "whole_clause": 66.02
+  },
+  {
+   "system": "lexical",
+   "budget_chars": 20000,
+   "hit": 92.04,
+   "whole_clause": 89.2
+  },
+  {
+   "system": "hybrid",
+   "budget_chars": 3157,
+   "hit": 75.58,
+   "whole_clause": 70.8
+  },
+  {
+   "system": "hybrid",
+   "budget_chars": 20000,
+   "hit": 94.51,
+   "whole_clause": 91.15
+  }
+ ],
+ "p95_ms": {
+  "lexical": 1.61,
+  "hybrid": 5.2,
+  "frozen": 30.75
+ },
+ "p95_ratio_to_frozen": {
+  "lexical": 0.052,
+  "hybrid": 0.169
+ },
+ "environment": {
+  "command": "python -m benchmarks.regression --cuad .local/cuad/data --models .local/models/all-MiniLM-L6-v2 --update",
+  "commit": "a26dc6b5e5a8000f4755fa9203a906f8c9add112",
+  "uncommitted_changes": false,
+  "measured_at": "2026-12-24T01:34:42+00:00",
+  "python": "3.12.3",
+  "os": "Linux-6.18.44-fc-v5705-x86_64-with-glibc2.39",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+  "cpu_count": 4,
+  "packages": {
+   "numpy": "2.5.5",
+   "onnxruntime": "1.32.0",
+   "tokenizers": "0.23.3",
+   "fastapi": "0.162.0",
+   "uvicorn": "0.54.0",
+   "sqlalchemy": "2.1.6"
+  }
+ }
+}

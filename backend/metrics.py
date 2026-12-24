@@ -3,7 +3,7 @@ import threading
 from collections import deque
 
 WINDOW=2000
-_lock=threading.Lock(); _times={}; _counts={}
+_lock=threading.Lock(); _times:dict[str,deque[float]]={}; _counts:dict[tuple[str,str],int]={}
 
 def record(name,seconds,outcome):
     with _lock:

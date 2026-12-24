@@ -1,0 +1,206 @@
+{
+ "stage": "collection latency",
+ "dataset": "CUAD v1 test split, plus dev contracts above 102",
+ "context_budget_chars": 20000,
+ "seed": 20261113,
+ "systems": [
+  {
+   "system": "before_lexical",
+   "contracts_searched": 10,
+   "windows": 2089,
+   "after_restart_ms": 69,
+   "question": {
+    "p50_ms": 4.27,
+    "p95_ms": 4.97,
+    "p99_ms": 5.96,
+    "mean_ms": 4.36,
+    "n": 40
+   },
+   "index_memory_mb": 6.1,
+   "vector_memory_mb": 0
+  },
+  {
+   "system": "before_hybrid",
+   "contracts_searched": 10,
+   "windows": 2089,
+   "after_restart_ms": 81,
+   "question": {
+    "p50_ms": 9.52,
+    "p95_ms": 12.14,
+    "p99_ms": 12.81,
+    "mean_ms": 9.74,
+    "n": 40
+   },
+   "index_memory_mb": 6.1,
+   "vector_memory_mb": 3.2
+  },
+  {
+   "system": "lexical",
+   "contracts_searched": 10,
+   "windows": 2089,
+   "after_restart_ms": 77,
+   "question": {
+    "p50_ms": 3.92,
+    "p95_ms": 4.81,
+    "p99_ms": 4.84,
+    "mean_ms": 3.85,
+    "n": 40
+   },
+   "index_memory_mb": 3.7,
+   "vector_memory_mb": 0
+  },
+  {
+   "system": "hybrid",
+   "contracts_searched": 10,
+   "windows": 2089,
+   "after_restart_ms": 84,
+   "question": {
+    "p50_ms": 8.25,
+    "p95_ms": 10.5,
+    "p99_ms": 11.13,
+    "mean_ms": 7.76,
+    "n": 40
+   },
+   "index_memory_mb": 3.7,
+   "vector_memory_mb": 3.2
+  },
+  {
+   "system": "before_lexical",
+   "contracts_searched": 102,
+   "windows": 18991,
+   "after_restart_ms": 741,
+   "question": {
+    "p50_ms": 44.24,
+    "p95_ms": 53.46,
+    "p99_ms": 54.87,
+    "mean_ms": 44.44,
+    "n": 40
+   },
+   "index_memory_mb": 57.0,
+   "vector_memory_mb": 0
+  },
+  {
+   "system": "before_hybrid",
+   "contracts_searched": 102,
+   "windows": 18991,
+   "after_restart_ms": 784,
+   "question": {
+    "p50_ms": 111.64,
+    "p95_ms": 126.1,
+    "p99_ms": 132.96,
+    "mean_ms": 104.06,
+    "n": 40
+   },
+   "index_memory_mb": 57.0,
+   "vector_memory_mb": 29.2
+  },
+  {
+   "system": "lexical",
+   "contracts_searched": 102,
+   "windows": 18991,
+   "after_restart_ms": 809,
+   "question": {
+    "p50_ms": 38.1,
+    "p95_ms": 52.55,
+    "p99_ms": 56.69,
+    "mean_ms": 37.97,
+    "n": 40
+   },
+   "index_memory_mb": 30.6,
+   "vector_memory_mb": 0
+  },
+  {
+   "system": "hybrid",
+   "contracts_searched": 102,
+   "windows": 18991,
+   "after_restart_ms": 850,
+   "question": {
+    "p50_ms": 85.03,
+    "p95_ms": 119.79,
+    "p99_ms": 130.33,
+    "mean_ms": 80.63,
+    "n": 40
+   },
+   "index_memory_mb": 30.6,
+   "vector_memory_mb": 29.2
+  },
+  {
+   "system": "before_lexical",
+   "contracts_searched": 510,
+   "windows": 110326,
+   "after_restart_ms": 4841,
+   "question": {
+    "p50_ms": 4867.91,
+    "p95_ms": 5299.08,
+    "p99_ms": 6945.97,
+    "mean_ms": 4968.74,
+    "n": 40
+   },
+   "index_memory_mb": 307.7,
+   "vector_memory_mb": 0
+  },
+  {
+   "system": "before_hybrid",
+   "contracts_searched": 510,
+   "windows": 110326,
+   "after_restart_ms": 5437,
+   "question": {
+    "p50_ms": 6971.61,
+    "p95_ms": 8170.86,
+    "p99_ms": 8306.05,
+    "mean_ms": 6720.06,
+    "n": 40
+   },
+   "index_memory_mb": 306.7,
+   "vector_memory_mb": 169.5
+  },
+  {
+   "system": "lexical",
+   "contracts_searched": 510,
+   "windows": 110326,
+   "after_restart_ms": 4475,
+   "question": {
+    "p50_ms": 251.06,
+    "p95_ms": 308.71,
+    "p99_ms": 309.52,
+    "mean_ms": 240.74,
+    "n": 40
+   },
+   "index_memory_mb": 161.6,
+   "vector_memory_mb": 0
+  },
+  {
+   "system": "hybrid",
+   "contracts_searched": 510,
+   "windows": 110326,
+   "after_restart_ms": 4657,
+   "question": {
+    "p50_ms": 418.48,
+    "p95_ms": 612.86,
+    "p99_ms": 671.33,
+    "mean_ms": 416.47,
+    "n": 40
+   },
+   "index_memory_mb": 160.6,
+   "vector_memory_mb": 169.5
+  }
+ ],
+ "environment": {
+  "command": "python -m benchmarks.collection_latency --cuad .local/cuad/data --models .local/models/all-MiniLM-L6-v2 --questions 41",
+  "commit": "4c1d82fd5fcc7442536f693033309a813d395415",
+  "uncommitted_changes": false,
+  "measured_at": "2026-12-24T02:46:21+00:00",
+  "python": "3.13.18",
+  "os": "Linux-6.18.44-fc-v5705-x86_64-with-glibc2.39",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+  "cpu_count": 4,
+  "packages": {
+   "numpy": "2.5.5",
+   "onnxruntime": "1.32.0",
+   "tokenizers": "0.23.3",
+   "fastapi": "0.162.0",
+   "uvicorn": "0.54.0",
+   "sqlalchemy": "2.1.6"
+  }
+ }
+}

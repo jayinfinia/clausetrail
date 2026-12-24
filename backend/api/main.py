@@ -133,7 +133,8 @@ def derived(r):
             'open_ended':rule=='later5' and end is None}
 
 def summary(r):
-    return {'id':r.id,'filename':r.filename,'scope':r.scope,'status':r.status,'approved':r.approved,'revision':r.revision,'executed':r.executed,'created':r.created.isoformat(),'parent_id':r.parent_id,'source_version':r.source_version,'labels':r.labels or {},'rel_path':r.rel_path or '','framework':derived(r)}
+    return {'id':r.id,'filename':r.filename,'scope':r.scope,'status':r.status,'approved':r.approved,'revision':r.revision,'executed':r.executed,'created':r.created.isoformat(),'parent_id':r.parent_id,'source_version':r.source_version,'labels':r.labels or {},'rel_path':r.rel_path or '','framework':derived(r),
+            'fields_found':sum(p.get('value') is not None for p in (r.proposals or {}).values())}
 
 @app.get('/api/agreements')
 def agreements(request:Request,q:str='',kind:str='',rel:str='',owner:str=''):

@@ -142,12 +142,20 @@ python scripts/start.py
 
 ```sh
 pip install -r requirements-dev.txt
-python -m unittest discover -s tests -v       # 230 tests
+python -m unittest discover -s tests -v       # 234 tests
 npm ci --prefix frontend && npm run build --prefix frontend
 python -m scripts.smoke http://localhost:8000  # live HTTP flow against a running demo
 ```
 
-CI runs the suite against SQLite and PostgreSQL and builds the frontend.
+CI runs the suite against SQLite and PostgreSQL and builds the frontend. It also runs these, which work locally after `pip install -r requirements-checks.txt`:
+
+| Check | Command | Fails when |
+|---|---|---|
+| Lint and security rules | `ruff check .` | A likely bug or unsafe pattern is found. No style rules |
+| Types | `mypy` | A type error is found. Functions without annotations are only checked at their edges |
+| Known vulnerabilities | `pip-audit -r requirements-dev.txt`, `npm audit --prefix frontend` | A dependency has a published vulnerability. Also runs weekly. Exceptions are listed with a reason in the workflow |
+| Coverage | `coverage run -m unittest discover -s tests`, `coverage combine`, `coverage report` | Under 82% of `backend/` is exercised, counting lines and branches |
+| Retrieval regression | `python -m benchmarks.regression` ([details](benchmarks/README.md#regression-check)) | Hit rate at a fixed context budget drops by more than 1 point, or search gets much slower |
 
 ## Documentation
 

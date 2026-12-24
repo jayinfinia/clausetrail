@@ -1,5 +1,4 @@
 """Generate realistic fictional file formats, including a raster-only scanned PDF."""
-from pathlib import Path
 from scripts.demo_corpus import generate
 
 def generate_formats(folder):

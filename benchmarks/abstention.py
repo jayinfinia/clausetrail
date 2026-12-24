@@ -6,7 +6,6 @@ A logistic model over four retrieval signals is fitted on CUAD dev and scored on
 questions of every contract, so a model could score well by learning which clause types are common. The within-type
 AUROC removes that shortcut: it only compares contracts that were asked the same question."""
 import argparse
-from collections import defaultdict
 
 import numpy as np
 
@@ -20,7 +19,7 @@ SIGNALS = ('best_similarity', 'similarity_margin', 'best_lexical', 'question_wor
 def signals(cuad, split):
     from backend.services import retrieval
     X, y, groups, names = [], [], [], []
-    for ci, (contract, record, index, vectors, questions) in enumerate(contracts_with_vectors(cuad, split, 'int8')):
+    for ci, (contract, _record, index, vectors, questions) in enumerate(contracts_with_vectors(cuad, split, 'int8')):
         for qa in contract['qas']:
             question = question_for(qa); q = set(retrieval.terms(question)); cosine = vectors @ questions[question]; lexical = retrieval.lexical_scores(q, [index])[0]
             X.append([cosine.max(), (cosine.max() - cosine.mean()) / (cosine.std() + 1e-6), max(lexical) / 10, len(q & index.terms) / len(q), np.log(len(index.passages))])
@@ -44,7 +43,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--cuad', required=True); args = ap.parse_args()
     from sklearn.linear_model import LogisticRegression
-    X, y, _, names = signals(args.cuad, 'dev'); Z, t, _, tnames = signals(args.cuad, 'test'); length, tlength = X[:, 4], Z[:, 4]; X, Z = X[:, :4], Z[:, :4]; mean, std = X.mean(0), X.std(0)
+    X, y, _, names = signals(args.cuad, 'dev'); Z, t, _, tnames = signals(args.cuad, 'test'); tlength = Z[:, 4]; X, Z = X[:, :4], Z[:, :4]; mean, std = X.mean(0), X.std(0)
     model = LogisticRegression(max_iter=500).fit((X - mean) / std, y); fitted, held = (model.decision_function((A - mean) / std) for A in (X, Z))
     prior = {n: y[names == n].mean() for n in np.unique(names)}; base = np.array([prior[n] for n in tnames])
     threshold = float(np.quantile(fitted[y], .05))  # chosen on dev: keep 95% of answerable questions

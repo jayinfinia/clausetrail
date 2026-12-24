@@ -1,0 +1,26 @@
+{
+ "stage": "newer deterministic checks on claims a real model wrote",
+ "dataset": "claims shown in the 100-question run (answers_hybrid.json)",
+ "claims": 53,
+ "stopped": 0,
+ "stops": [],
+ "note": "All of these claims passed the earlier checks and the support check of the model. Nobody has graded them, so a stop may be right or wrong.",
+ "environment": {
+  "command": "python -m benchmarks.unsupported --cuad .local/cuad/data --split test --model-claims .local/answers_hybrid.jsonl",
+  "commit": "1b0de1d4d537370cd5a4a6283de4345d3f7651f0",
+  "uncommitted_changes": false,
+  "measured_at": "2026-12-24T01:37:05+00:00",
+  "python": "3.13.18",
+  "os": "Linux-6.18.44-fc-v5705-x86_64-with-glibc2.39",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+  "cpu_count": 4,
+  "packages": {
+   "numpy": "2.5.5",
+   "onnxruntime": "1.32.0",
+   "tokenizers": null,
+   "fastapi": "0.162.0",
+   "uvicorn": "0.54.0",
+   "sqlalchemy": "2.1.6"
+  }
+ }
+}

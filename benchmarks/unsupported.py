@@ -222,7 +222,7 @@ def plain_verbs(q, rng, text):
 
 TRUE = {'verbatim': lambda q, rng, text: q, 'periods_in_digits': digits_only, 'periods_in_words': words_only, 'dates_as_iso': iso_date, 'dollars_shortened': short_money, 'percent_spelled_out': percent_word,
         'same_period_other_unit': same_period, 'plain_verbs': plain_verbs}
-SCHEMA = {'properties': {}}  # the stand-in needs no schema, and building one per case is slow
+SCHEMA: dict = {'properties': {}}  # the stand-in needs no schema, and building one per case is slow
 FLAT = lambda s: re.sub(r'\s+', ' ', s).strip()
 
 
@@ -283,7 +283,7 @@ def run(job):
         def retrieve(question, records):
             if question not in memo: memo[question] = retrieval.retrieve(question, records, dense=False)
             return memo[question]
-        for n, (kind, question, claim, quote, sid) in enumerate(cases(contract, lambda q: retrieve(q, [record])[0], others, random.Random(f'{SEED}:{contract["title"]}'), seen)):
+        for kind, question, claim, quote, sid in cases(contract, lambda q: retrieve(q, [record])[0], others, random.Random(f'{SEED}:{contract["title"]}'), seen):
             if kind == 'skipped': rows.append((ci, kind, None, None)); continue
             def chat(system, payload, schema):
                 if 'verdicts' in schema['properties']: return {'verdicts': [{'claim_index': 0, 'check': '', 'supported': True, 'answers_question': True}]}

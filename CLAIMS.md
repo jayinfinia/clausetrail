@@ -19,6 +19,21 @@ Only VERIFIED rows may appear in a resume as measured results. A row is VERIFIED
 | 11 | Share of answers that are correct | PROPOSED. The 100 answers exist but nobody has graded them | none yet | `benchmarks/answers.py` |
 | 12 | Hybrid search improves end-to-end answers | PROPOSED. Not shown. The previous retriever was not run on the same 100 questions | none yet | `benchmarks/answers.py` |
 
+### Checks on misstated claims
+
+Held-out contracts, one corrupted claim at a time, no model. "Before" is commit e6938db.
+
+| # | Claim | Status | Evidence | Code and tests |
+|---|---|---|---|---|
+| U1 | Changed amounts stopped before the model rose from 61.7% to 89.9% (92 of 149 to 134 of 149, interval now 84 to 95.5), and swapped units from 0 of 142 to 135 of 142 | VERIFIED, on corruptions made by rules | `benchmarks/results/unsupported_test.json` | `check_literals()` and `replaced_amount()` in `backend/services/quotes.py`, `tests/test_unsupported_claims.py` |
+| U2 | Claims naming an invented company stopped: 109 of 109, from 0. Wrong state: 50 of 54, from 0 | VERIFIED, same limit | same | `unknown_name()` in `backend/services/grounded_qa.py` |
+| U3 | No false alarm on 960 true claims as written, and none on the reworded ones where the quote covers the fact | VERIFIED, same limit | same | same |
+| U4 | The support check of the model catches changed meaning | PROPOSED. Not measured. It needs a local model | none yet | `support_verdict()` |
+
+- **Changed meaning is never stopped without the model.** Added or removed "not" (0 of 493 and 0 of 99), "shall" turned into "may" (0 of 385), dropped conditions (0 of 173), swapped roles (0 of 72), flipped exclusivity (0 of 92) and true but off-topic claims (0 of 643).
+- **The stricter amount rule has a cost.** When the quote stops before the fact and states another amount, 24 of 720 true claims are dropped (3.3%). Before, none were.
+- **Do not state one overall catch rate.** It would depend only on how many cases of each kind were generated.
+
 ## Results that must be told with the good ones
 
 - **First question on a document is slower.** Hybrid p95 is 25.8 ms against 23.0 ms before (12.5% slower). Claim 5 is about repeat questions only.

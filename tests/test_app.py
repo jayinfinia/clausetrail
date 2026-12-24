@@ -158,6 +158,14 @@ class AppTests(unittest.TestCase):
             result=self.client.post('/api/questions',json={'question':q}); self.assertEqual(result.status_code,200)
             self.assertTrue(all(c['agreement_id']==rid for c in result.json()['citations']))
 
+    def test_checking_each_agreement_uses_no_model_and_only_accessible_records(self):
+        from unittest.mock import patch
+        self.processed(); self.processed(TEXT.replace('Acme','Restrictedco'),scope='legal'); self.login('sam')
+        with patch('backend.services.qa_provider.chat',side_effect=AssertionError('model called')):
+            r=self.client.post('/api/questions',json={'question':'Which agreements allow sharing with third parties?','mode':'each'}).json()
+        self.assertEqual(r['status'],'evidence_only'); self.assertEqual(len({x['agreement_id'] for x in r['citations']}),1)
+        self.assertNotIn('Restrictedco',str(r)); self.assertNotIn('reviewed_facts',str(r)); self.assertIn('not findings',r['warnings'][0])
+
     def test_ai_payload_excludes_restricted_content(self):
         from unittest.mock import patch
         self.processed(); self.processed(TEXT.replace('Acme','RestrictedMarker'),scope='legal');self.login('sam')

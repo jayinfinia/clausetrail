@@ -97,6 +97,32 @@ class NamedPartyTests(unittest.TestCase):
         with patch.object(retrieval, 'DocumentIndex', side_effect=AssertionError('index rebuilt')): retrieval.retrieve('item 9', many, dense=False)
 
 
+class SurveyTests(unittest.TestCase):
+    def setUp(self): retrieval.clear_cache()
+
+    def test_every_agreement_is_covered_best_match_first(self):
+        records = [contract(f'r{i}', f'Vendor{chr(97 + i % 26)}{chr(97 + i // 26)} Trading Co.', f'State{i}') for i in range(60)]
+        records[41].blocks[90]['text'] = 'Non-compete. The supplier shall not compete with the buyer for two years.'
+        found, coverage = retrieval.survey('Which contracts have a non-compete where the supplier shall not compete?', records, dense=False)
+        self.assertEqual(coverage['documents_sent'], 60); self.assertEqual(found[0][0]['agreement_id'], 'r41')
+        self.assertIn('Non-compete', ' '.join(p['text'] for p in found[0]))
+        for group in found:
+            self.assertEqual(len({p['agreement_id'] for p in group}), 1); self.assertLessEqual(sum(len(p['text']) for p in group), 2 * retrieval.SURVEY_MATCHES * retrieval.WINDOW)
+
+    def test_agreements_without_a_shared_word_or_text_are_left_out(self):
+        records = [record('a', 'Governing law is Delaware.'), record('b', 'Payment is due monthly.'), record('c')]
+        found, coverage = retrieval.survey('governing law', records, dense=False)
+        self.assertEqual([g[0]['agreement_id'] for g in found], ['a']); self.assertEqual(coverage['documents_total'], 3)
+        self.assertEqual(retrieval.survey('governing law', [])[0], [])
+
+    @unittest.skipUnless(np, 'numpy is not installed')
+    def test_embeddings_stay_with_their_own_document(self):
+        records = [record('a', 'Alpha one.', 'Alpha two.'), record('empty'), record('b', 'Beta one.', 'Disparaging remarks are forbidden.')]
+        with patch.object(embeddings, 'similarities', return_value=[.1, .1, .1, .9]):
+            found, _ = retrieval.survey('negative comments', records, matches=1)
+        self.assertEqual(found[0][0]['agreement_id'], 'b'); self.assertIn('Disparaging', found[0][0]['text'])
+
+
 class SelectionTests(unittest.TestCase):
     def test_budget_offsets_and_no_repeated_text(self):
         long = ' '.join(FILLER[:60]); r = record('a', long, *FILLER[60:], 'Audit rights: licensor may audit the books once a year.')

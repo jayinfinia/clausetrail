@@ -314,9 +314,9 @@ def parse_pdf(path, blocks, warnings):
     except ParseError:
         raise
     except DependencyError:
-        raise ParseError('pdf_encryption_needs_the_cryptography_package')
+        raise ParseError('pdf_encryption_needs_the_cryptography_package') from None
     except Exception:
-        raise ParseError('pdf_is_damaged_or_unreadable')
+        raise ParseError('pdf_is_damaged_or_unreadable') from None
     if len(pages_in) > MAX_PAGES:
         raise ParseError('page_limit')
     pages, scanned = [], []
@@ -408,7 +408,7 @@ class Numbering:
         for a in root.findall(W + 'abstractNum'):
             levels = {}
             for lvl in a.findall(W + 'lvl'):
-                get = lambda name: (lvl.find(W + name).get(W + 'val') if lvl.find(W + name) is not None else None)
+                get = lambda name, lvl=lvl: (lvl.find(W + name).get(W + 'val') if lvl.find(W + name) is not None else None)
                 levels[int(lvl.get(W + 'ilvl', '0'))] = (int(get('start') or 1), get('numFmt') or 'decimal', get('lvlText') or '')
             self.abstract[a.get(W + 'abstractNumId')] = levels
         for n in root.findall(W + 'num'):
@@ -480,7 +480,7 @@ def parse_docx(path, blocks, warnings):
     try:
         doc = Document(path)
     except Exception:
-        raise ParseError('word_file_is_damaged_or_unreadable')
+        raise ParseError('word_file_is_damaged_or_unreadable') from None
     body = doc.element.body
     if any(True for _ in body.iter(W + 'ins', W + 'del', W + 'moveFrom', W + 'moveTo')):
         warnings.append('This Word file has tracked changes. Its text was read with all changes accepted; check it against the final signed version.')

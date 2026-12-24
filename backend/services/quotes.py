@@ -17,8 +17,8 @@ from functools import lru_cache
 GLYPHS = str.maketrans({c: "'" for c in '‘’‚‛′ʼ'} | {c: '"' for c in '“”„‟″'}
                        | {c: '-' for c in '‐‑‒–—―−﹘﹣－'})
 # Invisible characters dropped from both sides (zero-width spaces/joiners, word joiner, byte-order mark).
-INVISIBLE = set('​‌‍⁠﻿')
-SOFT_HYPHEN = '­'
+INVISIBLE = set('\u200b\u200c\u200d\u2060\ufeff')
+SOFT_HYPHEN = '\u00ad'
 # A word broken across a line: a hyphen followed by a line break or other whitespace, or a soft hyphen.
 BREAK = r'(?:-\s+|­\s*)?'
 # "...", ". . .", "…" and the bracketed forms; only used when the quote does not match as written.

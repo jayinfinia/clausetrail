@@ -28,6 +28,16 @@ for s in dev test; do for v in int8 fp32; do python -m eval.passages $C $M --spl
 
 `eval/results/` holds the earlier stages (quote check, redaction, extraction and the original retrieval run), produced by `eval/cuad_eval.py`.
 
+## Regression check
+
+CI runs `python -m benchmarks.regression $C $M` on every push, in about a minute. It is an alarm, not a result to quote.
+
+- **Sample:** 565 answerable questions on 40 contracts drawn once, with a fixed seed, from the dev split. The test split is never read.
+- **Quality:** hit and whole-clause rates of keyword and hybrid search at 3,157 and 20,000 characters. Any drop of more than 1 point from `results/regression_baseline.json` fails.
+- **Speed:** p95 on repeat questions at 20,000 characters, as a share of the frozen retriever timed in the same process. The limits are 0.15 for keyword and 0.4 for hybrid search, two to three times what was measured, so it catches a lost cache but not a 20% slowdown.
+- **Does it work?** Five deliberate breakages were tried and all five failed the check: no window expansion, no reserved opening, embeddings silently off, no stemming, and a broken index cache. Expansion and stemming were caught by the whole-clause rate only.
+- **After an intended change:** run the full benchmarks first, then add `--update` and commit the new baseline with the change that explains it.
+
 ## Definitions
 
 - **Context budget**: the maximum number of contract characters a system may send to the model for one question. Hit rates are comparable only at the same budget.

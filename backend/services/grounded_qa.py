@@ -1,7 +1,5 @@
 """Synthesis with validated quotations, a support pass and honest abstention."""
 import re
-from datetime import date
-from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field, StrictBool, ValidationError
 from backend.domain import framework as fw
 from backend.domain.framework import ORGANIZATION
@@ -382,7 +380,7 @@ def support_verdict(question,c,by_id,others=()):
                    'claims':[{'claim_index':0,'text':c['text'],'evidence':[{'quote':ref['text'],'context':s['text'],'filename':s['filename'],'location':s['locator']} for ref,s in zip(c['citations'],c['sources'])]}],
                    **({'other_claims_in_this_answer':list(others)} if others else {})}
     normalized=None
-    for attempt in (0,1):
+    for _attempt in (0,1):
         try:
             normalized=normalize_verification(qa_provider.chat(VERIFY,check_payload,Verification.model_json_schema()))
         except qa_provider.ModelResponseError:

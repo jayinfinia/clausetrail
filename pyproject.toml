@@ -1,0 +1,62 @@
+# Settings for the code checks in .github/workflows/checks.yml. The app itself is not packaged.
+
+[tool.ruff]
+target-version = "py312"
+extend-exclude = ["benchmarks/frozen"]  # kept byte for byte as the baseline
+
+[tool.ruff.lint]
+# Likely bugs and security problems only. The repository's compact layout is deliberate, so no style rules.
+select = [
+    "E9",       # syntax errors
+    "F",        # unused or undefined names
+    "B",        # common bug patterns
+    "S",        # security (the bandit rules)
+    "ASYNC",    # blocking calls in async code
+    "PLE",      # errors, including invisible characters in source
+    "PLW1510",  # subprocess.run without saying what happens on failure
+]
+ignore = [
+    "B905",  # zip without strict: inputs here are built together
+    "S311",  # random is used for seeded sampling, never for secrets
+    "S603",  # subprocess calls pass fixed argument lists, never a shell string
+    "S607",  # tesseract, pdftoppm and git are found on PATH by design
+]
+
+[tool.ruff.lint.flake8-bugbear]
+extend-immutable-calls = ["fastapi.File", "fastapi.Form"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S"]                             # fictional passwords and asserts
+"scripts/smoke.py" = ["S101"]                 # its asserts are the checks
+"benchmarks/*" = ["S101", "B023"]             # lambdas are called inside the loop that makes them
+"eval/*" = ["S101"]
+"backend/services/worker.py" = ["S110"]       # errors are swallowed so document text never reaches a log
+"backend/redaction/llm.py" = ["S310"]         # address is checked to be this computer
+"scripts/start.py" = ["S310"]                 # address is this computer
+"scripts/fetch_embedding_model.py" = ["S310"] # fixed https address, checked against a pinned SHA-256
+
+[tool.mypy]
+files = ["backend", "scripts", "eval", "benchmarks"]
+python_version = "3.12"
+explicit_package_bases = true
+ignore_missing_imports = true
+# Functions without annotations are checked only at their edges. Add check_untyped_defs once more code is annotated.
+
+[[tool.mypy.overrides]]
+module = "backend.services.retrieval"
+disable_error_code = ["var-annotated"]
+
+[[tool.mypy.overrides]]
+module = ["benchmarks.latency", "benchmarks.answers"]  # they swap one retriever for another with a lambda
+disable_error_code = ["misc"]
+
+[tool.coverage.run]
+branch = true
+source = ["backend"]
+patch = ["subprocess"]  # documents are parsed in a child process
+parallel = true
+
+[tool.coverage.report]
+fail_under = 82  # a floor against losing tests, set a little under the measured 85%
+skip_covered = true
+show_missing = true

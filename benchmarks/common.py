@@ -20,7 +20,7 @@ def _version(name):
 
 
 def environment():
-    git = lambda *a: subprocess.run(['git', *a], capture_output=True, text=True).stdout.strip()
+    git = lambda *a: subprocess.run(['git', *a], capture_output=True, text=True, check=False).stdout.strip()
     cpu = next((l.split(':', 1)[1].strip() for l in open('/proc/cpuinfo') if l.startswith('model name')), None) if os.path.exists('/proc/cpuinfo') else None
     return {'command': 'python -m ' + Path(sys.argv[0]).resolve().relative_to(Path.cwd()).with_suffix('').as_posix().replace('/', '.') + ' ' + ' '.join(sys.argv[1:]),
             'commit': git('rev-parse', 'HEAD'), 'uncommitted_changes': bool(git('status', '--porcelain', '--', 'backend', 'eval', 'benchmarks/*.py')),

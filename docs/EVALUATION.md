@@ -47,8 +47,8 @@ Section 1 below describes the previous retriever, now frozen in `benchmarks/froz
 | 3,157 | Whole clause | 54.8% | 65.6% | **70.2%** | +15.4 (11.7 to 19.0) |
 | 5,000 | Hit | 73.7% | 78.3% | **82.4%** | +8.7 (6.8 to 10.6) |
 | 5,000 | Whole clause | 70.8% | 74.4% | **77.5%** | +6.7 (4.8 to 8.6) |
-| 10,000 | Hit | 83.7% | 86.4% | **89.3%** | +5.6 (4.1 to 7.2) |
-| 10,000 | Whole clause | 80.9% | 82.2% | **85.5%** | +4.6 (2.8 to 6.4) |
+| 10,000 | Hit | 83.7% | 86.4% | **89.4%** | +5.7 (4.2 to 7.2) |
+| 10,000 | Whole clause | 80.9% | 82.2% | **85.5%** | +4.7 (2.8 to 6.5) |
 | 20,000 | Hit | 90.2% | 92.9% | **94.9%** | +4.7 (3.1 to 6.7) |
 | 20,000 | Whole clause | 87.7% | 89.5% | **90.9%** | +3.2 (1.5 to 5.1) |
 
@@ -96,15 +96,17 @@ Part of this gain is not search: the question endpoint used to parse every acces
 
 | Contracts searched | Before, hybrid | Keyword only | Hybrid | Hybrid minus before (95% interval) | Hybrid, first word of the name only (before) |
 |---|---|---|---|---|---|
-| 1 | 95.4% | 93.7% | 95.4% | 0 | 95.9% (95.9%) |
-| 10 | 57.9% | 89.9% | **92.5%** | +34.6 (30.3 to 39.1) | 86.0% (62.7%) |
-| 25 | 38.9% | 88.7% | **90.9%** | +52.0 (47.2 to 56.6) | 84.3% (48.7%) |
-| 102 | 22.2% | 87.1% | **88.7%** | +66.5 (61.3 to 71.9) | 79.6% (30.4%) |
+| 1 | 95.4% | 93.7% | 95.1% | -0.2 (-0.6 to 0) | 95.6% (95.9%) |
+| 10 | 57.9% | 89.9% | **92.4%** | +34.5 (30.2 to 39.0) | 85.8% (62.7%) |
+| 25 | 38.9% | 88.7% | **90.8%** | +51.9 (47.2 to 56.5) | 84.3% (48.7%) |
+| 102 | 22.2% | 87.1% | **88.5%** | +66.4 (61.2 to 71.7) | 79.5% (30.4%) |
 | 510 (194 questions) | 16.5% | 85.1% | **87.1%** | +70.6 (63.9 to 77.8) | not run |
 
 - *What was wrong.* The budget was shared among all contracts with a matching word. With 102 contracts it was spread over 37 of them, and 2.6% of the text came from the right one.
 - *What changed.* Company names are read from each contract's opening when it is indexed. If the question names one, that contract gets 85% of the budget. The rest stays with the others, so comparisons still work. A company found in more than half of the contracts, such as your own, is ignored.
 - *A bug found on dev.* The first version counted "agreement" as a rare word, so some questions that named nobody focused on one contract. Fixed before the final held-out run. An earlier held-out run with that bug was started and discarded, and nothing was chosen from it.
+- *Hybrid against keyword only.* Once the right contract is found, embeddings add little: +1.4 points at 102 contracts (interval -0.1 to 2.9), which could be no gain.
+- *A small ranking fix cost a little.* Windows that share no word with the question used to earn keyword rank points from their position alone. The fix came from a unit test, not from a benchmark, and moved held-out results by at most 0.3 points, mostly down. It stays because the old points were an accident of ordering, and undoing it on held-out numbers would be tuning on them. The timing table below was measured before this fix.
 - *What did not improve.* Questions that name nobody ("which contracts have a non-compete?"). Over 102 contracts, 26.6% of the contracts holding the clause had it in the evidence, before and after. See the next part.
 
 | Contracts searched | Before, hybrid p50 / p95 | Now, hybrid p50 / p95 | Index memory before / now |

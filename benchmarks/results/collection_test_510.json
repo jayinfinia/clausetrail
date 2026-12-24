@@ -103,7 +103,7 @@
    "right_document": 96.9,
    "share_on_target": 72.6,
    "median_documents_sent": 11.0,
-   "median_chars_sent": 20000.0,
+   "median_chars_sent": 19999.0,
    "hit_when_name_is_in_one_contract": 88.8,
    "questions_when_name_is_in_one_contract": 152
   },
@@ -422,15 +422,15 @@
    "contracts_searched": 102,
    "budget_chars": 20000,
    "contracts_with_clause_found_percent": 26.6,
-   "sent_contracts_that_have_the_clause_percent": 51.0,
-   "contracts_sent_per_question": 35.1
+   "sent_contracts_that_have_the_clause_percent": 50.9,
+   "contracts_sent_per_question": 35.2
   }
  ],
  "environment": {
   "command": "python -m benchmarks.collection --cuad .local/cuad/data --models .local/models/all-MiniLM-L6-v2 --split test --extra dev --sample 2 --sizes 510 --name collection_test_510",
-  "commit": "4c1d82fd5fcc7442536f693033309a813d395415",
+  "commit": "05959493e84de67cd1ac71dd014e03bc36a074d2",
   "uncommitted_changes": false,
-  "measured_at": "2026-12-24T02:34:40+00:00",
+  "measured_at": "2026-12-24T03:14:30+00:00",
   "python": "3.13.18",
   "os": "Linux-6.18.44-fc-v5705-x86_64-with-glibc2.39",
   "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",

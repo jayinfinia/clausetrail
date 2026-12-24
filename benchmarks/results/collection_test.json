@@ -40,13 +40,13 @@
    "budget_chars": 10000,
    "system": "hybrid",
    "questions": 1213,
-   "hit": 89.9,
-   "whole_clause": 86.4,
+   "hit": 89.8,
+   "whole_clause": 86.3,
    "right_document": 100.0,
    "share_on_target": 100.0,
    "median_documents_sent": 1.0,
    "median_chars_sent": 9991.0,
-   "hit_when_name_is_in_one_contract": 89.9,
+   "hit_when_name_is_in_one_contract": 89.8,
    "questions_when_name_is_in_one_contract": 1213
   },
   {
@@ -96,13 +96,13 @@
    "budget_chars": 20000,
    "system": "hybrid",
    "questions": 1213,
-   "hit": 95.4,
-   "whole_clause": 92.3,
+   "hit": 95.1,
+   "whole_clause": 92.0,
    "right_document": 100.0,
    "share_on_target": 100.0,
    "median_documents_sent": 1.0,
    "median_chars_sent": 19980.0,
-   "hit_when_name_is_in_one_contract": 95.4,
+   "hit_when_name_is_in_one_contract": 95.1,
    "questions_when_name_is_in_one_contract": 1213
   },
   {
@@ -208,13 +208,13 @@
    "budget_chars": 20000,
    "system": "hybrid",
    "questions": 1213,
-   "hit": 92.5,
+   "hit": 92.4,
    "whole_clause": 89.4,
    "right_document": 100.0,
    "share_on_target": 81.8,
    "median_documents_sent": 7.0,
    "median_chars_sent": 19998.0,
-   "hit_when_name_is_in_one_contract": 92.3,
+   "hit_when_name_is_in_one_contract": 92.2,
    "questions_when_name_is_in_one_contract": 1180
   },
   {
@@ -320,13 +320,13 @@
    "budget_chars": 20000,
    "system": "hybrid",
    "questions": 1213,
-   "hit": 90.9,
-   "whole_clause": 87.6,
+   "hit": 90.8,
+   "whole_clause": 87.5,
    "right_document": 100.0,
    "share_on_target": 82.3,
    "median_documents_sent": 8.0,
    "median_chars_sent": 19999.0,
-   "hit_when_name_is_in_one_contract": 90.7,
+   "hit_when_name_is_in_one_contract": 90.6,
    "questions_when_name_is_in_one_contract": 1180
   },
   {
@@ -432,13 +432,13 @@
    "budget_chars": 20000,
    "system": "hybrid",
    "questions": 1213,
-   "hit": 88.7,
-   "whole_clause": 85.3,
+   "hit": 88.5,
+   "whole_clause": 85.2,
    "right_document": 99.3,
    "share_on_target": 79.5,
    "median_documents_sent": 9.0,
    "median_chars_sent": 20000.0,
-   "hit_when_name_is_in_one_contract": 89.0,
+   "hit_when_name_is_in_one_contract": 88.8,
    "questions_when_name_is_in_one_contract": 1098
   },
   {
@@ -473,9 +473,9 @@
     10000
    ],
    "metric": "hit",
-   "points": 0.0,
+   "points": -0.1,
    "ci95": [
-    0.0,
+    -0.3,
     0.0
    ]
   },
@@ -495,9 +495,9 @@
     10000
    ],
    "metric": "whole_clause",
-   "points": 0.0,
+   "points": -0.1,
    "ci95": [
-    0.0,
+    -0.3,
     0.0
    ]
   },
@@ -561,10 +561,10 @@
     10000
    ],
    "metric": "hit",
-   "points": 2.4,
+   "points": 2.3,
    "ci95": [
-    0.7,
-    4.2
+    0.6,
+    4.1
    ]
   },
   {
@@ -583,10 +583,10 @@
     10000
    ],
    "metric": "whole_clause",
-   "points": 2.6,
+   "points": 2.5,
    "ci95": [
-    0.9,
-    4.3
+    0.8,
+    4.1
    ]
   },
   {
@@ -605,9 +605,9 @@
     20000
    ],
    "metric": "hit",
-   "points": 0.0,
+   "points": -0.2,
    "ci95": [
-    0.0,
+    -0.6,
     0.0
    ]
   },
@@ -627,9 +627,9 @@
     20000
    ],
    "metric": "whole_clause",
-   "points": 0.0,
+   "points": -0.2,
    "ci95": [
-    0.0,
+    -0.6,
     0.0
    ]
   },
@@ -693,32 +693,32 @@
     20000
    ],
    "metric": "hit",
+   "points": 1.5,
+   "ci95": [
+    0.3,
+    2.7
+   ]
+  },
+  {
+   "a": [
+    [
+     "hybrid",
+     1
+    ],
+    20000
+   ],
+   "b": [
+    [
+     "lexical",
+     1
+    ],
+    20000
+   ],
+   "metric": "whole_clause",
    "points": 1.7,
    "ci95": [
-    0.5,
-    3.0
-   ]
-  },
-  {
-   "a": [
-    [
-     "hybrid",
-     1
-    ],
-    20000
-   ],
-   "b": [
-    [
-     "lexical",
-     1
-    ],
-    20000
-   ],
-   "metric": "whole_clause",
-   "points": 2.0,
-   "ci95": [
-    0.5,
-    3.5
+    0.3,
+    3.2
    ]
   },
   {
@@ -869,10 +869,10 @@
     20000
    ],
    "metric": "hit",
-   "points": 34.6,
+   "points": 34.5,
    "ci95": [
-    30.3,
-    39.1
+    30.2,
+    39.0
    ]
   },
   {
@@ -891,10 +891,10 @@
     20000
    ],
    "metric": "whole_clause",
-   "points": 35.4,
+   "points": 35.3,
    "ci95": [
-    31.1,
-    39.9
+    30.9,
+    39.8
    ]
   },
   {
@@ -960,7 +960,7 @@
    "points": 2.6,
    "ci95": [
     1.3,
-    3.9
+    3.8
    ]
   },
   {
@@ -979,10 +979,10 @@
     20000
    ],
    "metric": "whole_clause",
-   "points": 3.4,
+   "points": 3.3,
    "ci95": [
-    2.2,
-    4.7
+    2.1,
+    4.6
    ]
   },
   {
@@ -1133,10 +1133,10 @@
     20000
    ],
    "metric": "hit",
-   "points": 52.0,
+   "points": 51.9,
    "ci95": [
     47.2,
-    56.6
+    56.5
    ]
   },
   {
@@ -1157,8 +1157,8 @@
    "metric": "whole_clause",
    "points": 52.3,
    "ci95": [
-    47.6,
-    56.9
+    47.5,
+    56.8
    ]
   },
   {
@@ -1221,10 +1221,10 @@
     20000
    ],
    "metric": "hit",
-   "points": 2.2,
+   "points": 2.1,
    "ci95": [
-    0.6,
-    3.8
+    0.5,
+    3.7
    ]
   },
   {
@@ -1243,10 +1243,10 @@
     20000
    ],
    "metric": "whole_clause",
-   "points": 2.6,
+   "points": 2.5,
    "ci95": [
     0.9,
-    4.2
+    4.1
    ]
   },
   {
@@ -1397,10 +1397,10 @@
     20000
    ],
    "metric": "hit",
-   "points": 66.5,
+   "points": 66.4,
    "ci95": [
-    61.3,
-    71.9
+    61.2,
+    71.7
    ]
   },
   {
@@ -1419,10 +1419,10 @@
     20000
    ],
    "metric": "whole_clause",
-   "points": 65.5,
+   "points": 65.3,
    "ci95": [
-    59.9,
-    70.8
+    59.8,
+    70.6
    ]
   },
   {
@@ -1485,10 +1485,10 @@
     20000
    ],
    "metric": "hit",
-   "points": 1.6,
+   "points": 1.4,
    "ci95": [
-    0.1,
-    3.1
+    -0.1,
+    2.9
    ]
   },
   {
@@ -1507,10 +1507,10 @@
     20000
    ],
    "metric": "whole_clause",
-   "points": 1.7,
+   "points": 1.6,
    "ci95": [
-    -0.1,
-    3.5
+    -0.3,
+    3.3
    ]
   }
  ],
@@ -1548,15 +1548,15 @@
    "contracts_searched": 102,
    "budget_chars": 20000,
    "contracts_with_clause_found_percent": 26.6,
-   "sent_contracts_that_have_the_clause_percent": 51.0,
-   "contracts_sent_per_question": 35.1
+   "sent_contracts_that_have_the_clause_percent": 50.9,
+   "contracts_sent_per_question": 35.2
   }
  ],
  "environment": {
-  "command": "python -m benchmarks.collection --cuad .local/cuad/data --models .local/models/all-MiniLM-L6-v2 --split test --sizes 1 10 25 102 --name collection_test",
-  "commit": "4c1d82fd5fcc7442536f693033309a813d395415",
+  "command": "python -m benchmarks.collection --cuad .local/cuad/data --models .local/models/all-MiniLM-L6-v2 --split test --name collection_test",
+  "commit": "05959493e84de67cd1ac71dd014e03bc36a074d2",
   "uncommitted_changes": false,
-  "measured_at": "2026-12-24T02:24:13+00:00",
+  "measured_at": "2026-12-24T03:03:44+00:00",
   "python": "3.13.18",
   "os": "Linux-6.18.44-fc-v5705-x86_64-with-glibc2.39",
   "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",

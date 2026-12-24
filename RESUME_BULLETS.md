@@ -29,7 +29,7 @@ Most of this code, including the December 2026 retrieval, benchmark and load-tes
 10. Built a local redaction step for tax IDs, account numbers and birth dates that caught all 1,326 values injected into real contracts across 13 layouts. [9]
 11. Enforced access rules before retrieval and again after inference, so a document deleted or restricted while an answer is being written is never shown.
 12. Built an import pipeline for PDF, scanned, Word and Excel agreements with a leased job queue, retries and paragraph-level citations, tested in CI on SQLite and PostgreSQL.
-13. Found that search failed across many contracts although it worked on one, then made it recognize the company a question names, raising the rate at which the right clause reached the model from 22% to 89% when searching 102 held-out contracts at once, at the same 20,000-character budget. [S1]
+13. Found that search failed across many contracts although it worked on one, then made it recognize the company a question names, raising the rate at which the right clause reached the model from 22.2% to 88.5% when searching 102 held-out contracts at once, at the same 20,000-character budget. [S1]
 14. Cut p95 search time over 510 contracts from 8.2 to 0.6 seconds by finding a cache that was too small for the collection, and halved index memory with compact arrays. [S4]
 
 ## Three-bullet sets

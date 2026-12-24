@@ -16,6 +16,18 @@ When an AI system reads contracts for a team, the hard part is not producing an 
 | **Auditable** | Nothing extracted becomes a fact until a reviewer approves it with evidence. Imports, reviews, label edits and settings changes are logged with who, when, old and new value. Deadlines and counts come from reviewed facts, not from a model. |
 | **Private** | Sensitive values are redacted locally (rules, OCR and an optional local Llama model) before a document is stored. With real documents, question answering only talks to a local model. Claude can write answers for the fictional demo and tag redacted text, always to a destination fixed in code. |
 
+## See it work
+
+[![Review screen: a proposed expiration date next to the source line it came from](docs/img/demo/review.png)](docs/demo/walkthrough.mp4)
+
+**[Watch the 80-second walkthrough](docs/demo/walkthrough.mp4)**, recorded from the running app with fictional data and no AI model connected. More screenshots, a transcript and the command that records it: [docs/DEMO.md](docs/DEMO.md).
+
+## How it works
+
+![Architecture: files are parsed into passages and proposed values, a person approves them into a register, and questions pass access, quote and support checks](docs/img/architecture.svg)
+
+Date and count questions never reach a model. Without a model, wording questions return source passages instead of a written answer. Components and design rules: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
 ## Measured on real contracts
 
 Evaluated on the official test split of [CUAD](https://www.atticusprojectai.org/cuad), 102 real commercial contracts annotated by lawyers (settings tuned on the separate 408-contract dev split). Full method, ablations and per-category results: **[docs/EVALUATION.md](docs/EVALUATION.md)**.

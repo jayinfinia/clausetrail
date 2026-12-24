@@ -36,6 +36,7 @@ OPENING=6000  # characters searched for the parties, which sit after any cover p
 _SUFFIX=r'(?:Inc(?:orporated)?|INC(?:ORPORATED)?|Corp(?:oration)?|CORP(?:ORATION)?|Company|COMPANY|Co|CO|LLC|L\.L\.C|Ltd|LTD|Limited|LIMITED|LP|L\.P|LLP|L\.L\.P|PLC|plc|N\.V|NV|B\.V|BV|GmbH|GMBH|AG|S\.A|SA|N\.A|Pty|PTY)'
 _PARTY=re.compile(r"((?:[a-z]?[A-Z0-9][\w&'’.\-]*,?\s+)(?:(?:[a-z]?[A-Z0-9][\w&'’.\-]*|of|and|the|de|&),?\s+){0,6}?)\(?"+_SUFFIX+r'\b')
 _NOT_PARTY={'the','a','an','this','agreement','between','among','and','by','of','exhibit','dated','inc','corp','corporation','llc','ltd','limited','co','company','lp','llp','plc','with','to'}
+_ROLES={'first','second','third','new','licensor','licensee','sublicensee','merger','amendment','amended','restated','renewal','exclusivity','exclusive','termination','party','parties','affiliate','affiliates','customer','customers'}
 
 def words(text):
     return re.findall(r'[a-z0-9]+',text.casefold())
@@ -263,7 +264,7 @@ def named_parties(question,indexes):
     asked=words(question); text=' '+' '.join(asked)+' '; full={}; short={}
     rare=max(2,len(indexes)//4); most=max(2,len(indexes)//2); seen={}
     def common(word):
-        if word not in seen:seen[word]=sum(stem(word) in ix.terms for ix in indexes)>rare
+        if word not in seen:seen[word]=word in STOP or word in _NOT_PARTY or word in _ROLES or word.isdigit() or sum(stem(word) in ix.terms for ix in indexes)>rare
         return seen[word]
     for n,index in enumerate(indexes):
         for party in index.parties:

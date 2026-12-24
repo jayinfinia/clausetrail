@@ -82,6 +82,11 @@ class NamedPartyTests(unittest.TestCase):
         self.assertEqual(retrieval.named_parties(q, indexes), set())
         self.assertEqual(retrieval.named_parties('What law governs Northwind Labs and Dialog Metals?', indexes), {2})
 
+    def test_contract_words_captured_with_a_company_are_not_its_name(self):
+        self.records[3].blocks[0]['text'] = 'BRANDING AGREEMENT This Second Amendment Corp. Licensor Company'
+        indexes = [retrieval.document_index(r) for r in self.records]
+        for q in ('Can the licensor end this agreement?', 'What does this second amendment change?'): self.assertEqual(retrieval.named_parties(q, indexes), set())
+
     def test_only_records_in_scope_can_be_named(self):
         hits = retrieval.retrieve('governing law for Antares Pharma', self.records[1:], budget=8000, dense=False)[0]
         self.assertNotIn('r0', {h['agreement_id'] for h in hits})

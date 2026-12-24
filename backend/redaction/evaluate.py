@@ -96,7 +96,7 @@ def _boxes(mask, w, h, min_px=30):
             stack, comp = [i], []
             seen[i] = 1
             while stack:
-                j = stack.pop(); comp.append(j); x, y = j % w, j // w
+                j = stack.pop(); comp.append(j); x = j % w
                 for k in ((j - 1) if x else -1, (j + 1) if x < w - 1 else -1, j - w, j + w):
                     if 0 <= k < len(mask) and mask[k] and not seen[k]:
                         seen[k] = 1; stack.append(k)

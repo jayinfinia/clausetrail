@@ -2,7 +2,7 @@
 
 Clausetrail answers questions about contracts by retrieving passages, asking a model for claims with exact quotes, checking every quote against the source, and running a second support check before anything is shown. This page measures each stage that can be measured without a model on **real contracts**, and gives the harness for the stage that needs one.
 
-Sections 1 to 5 come from `eval/cuad_eval.py` and are stored in `eval/results/`. Section 0 comes from `benchmarks/`. The model-free quality numbers in both are deterministic. Timings and model answers vary.
+Sections 1 to 5 come from `eval/cuad_eval.py` and are stored in `eval/results/`. Sections 0 and 6 come from `benchmarks/`. The model-free quality numbers in both are deterministic. Timings and model answers vary.
 
 ## Dataset
 
@@ -222,6 +222,80 @@ To reproduce or extend it, the harness reports:
 - Errors and median seconds per question.
 
 The fictional-clause evaluator (`python -m scripts.evaluate_qa --live`) complements it with hand-written cases for consent, survival, renewal, conflicting dates and support-check probes that should be rejected.
+
+## 6. Misstated claims, without a model (December 2026)
+
+**Question.** If a model drafts a wrong claim, how often is it stopped before anything has to judge meaning? Three checks need no model: every quote must be in the source, every amount and date in the claim must be in the cited text, and names in the claim must be in the document. "Off question" is a verdict of the model's support check, so it is not one of them. The only deterministic question check is for a party that no selected agreement mentions.
+
+**Method.** For each answered CUAD question, one annotated clause of 20 to 600 characters that was among the retrieved passages (keyword search, 20,000-character budget) becomes a true claim with a true quote. It is then corrupted in one known way and sent through the real `ask()` code. A stand-in plays the model: it drafts exactly that claim and approves everything it is asked. So a claim counts as stopped only when a deterministic check stopped it. "Before" is commit e6938db. The new rules were written against the 408 dev contracts and committed (85dc361) before the one run on the 102 held-out contracts below.
+
+| Corruption, held-out contracts | Cases | Stopped before | Stopped now (95% interval) |
+|---|---|---|---|
+| Quote: one digit changed | 351 | 100% | 100% |
+| Quote: "not" inserted | 493 | 100% | 100% |
+| Quote: one word dropped | 774 | 100% | 100% |
+| Quote: same kind of clause from another contract | 958 | 100% | 100% |
+| Period, percentage or dollar amount changed | 149 | 61.7% | 89.9% (84 to 95.5) |
+| Amount replaced by another one from the same contract | 114 | 48.2% | 85.1% (78.2 to 91.7) |
+| Amount written only in words changed | 14 | 0% | 100% |
+| Days, months or years swapped | 142 | 0% | 95.1% (89.9 to 99.3) |
+| Dollar amount off by a factor of 1,000 | 7 | 0% | 100% |
+| Year of a date changed | 30 | 93.3% | 96.7% (88.5 to 100) |
+| Month of a date changed | 30 | 30% | 90% (78.9 to 100) |
+| Invented fee added | 960 | 97.7% | 99.1% (97.8 to 100) |
+| Party replaced by an invented company | 109 | 0% | 100% |
+| State replaced by another state | 54 | 0% | 92.6% (85.5 to 98.1) |
+| **"not" added to the claim** | 493 | 0% | 0% |
+| **"not" removed from the claim** | 99 | 0% | 0% |
+| **"shall" turned into "may"** | 385 | 0% | 0% |
+| **Exception or condition dropped** | 173 | 0% | 0% |
+| **Exclusive and non-exclusive swapped** | 92 | 0% | 0% |
+| **Party roles swapped (licensor for licensee)** | 72 | 0% | 0% |
+| **True claim that answers a different question** | 643 | 0% | 0% |
+
+A question that names an invented party was declined before retrieval in 958 of 960 cases, before and now.
+
+**What slips through.** The seven rows in bold are never stopped. The quote is real, every number and name in the claim is real, and only the meaning is wrong. These depend entirely on the model's support check, which this test does not measure. Of the amount errors that remain, some come from clauses that state both amounts, and some from values found in another passage, where the pipeline adds that passage as a citation.
+
+**False alarms.** The same clauses, reworded without changing the facts:
+
+| True claim | Cases | Stopped before | Stopped now (95% interval) |
+|---|---|---|---|
+| Clause as written | 960 | 0% | 0% |
+| "thirty (30) days" as "30 days" | 115 | 0% | 0% |
+| "30 days" as "thirty days" | 125 | 0% | 0% |
+| "March 2, 2026" as 2026-03-02 | 30 | 0% | 0% |
+| "$5,000,000" as "$5 million" or "$5000000" | 5 | 60% | 0% |
+| "10%" as "10 percent" | 14 | 0% | 0% |
+| "twelve months" as "1 year" | 74 | 73% | 0% |
+| "shall" as "must", "shall not" as "may not" | 378 | 0% | 0% |
+| Only the first half of the clause quoted | 720 | 0% | 0% |
+| Second half claimed, first half quoted | 720 | 0% | 3.3% (1.8 to 5) |
+
+The last row is the cost of the new rule. Those claims are true, but their own quote does not say so and states a different amount.
+
+On 53 claims that qwen2.5:7b wrote in the 100-question run and that had passed every earlier check, the new checks stopped none (at most 6.8% at 95% confidence). 18 of the 53 contain an amount or a date. Those claims have not been graded.
+
+**What changed.**
+
+1. Amounts are compared together with what they count. The old check looked for the digits anywhere in the cited passage, so "30 months" passed on "30 days" and "$5,000" on "$5,000,000".
+2. Amounts written in words are checked, and equal amounts in other forms are accepted ("one year" for "twelve months").
+3. A full date in the source supports only itself. Before, "April 2, 2026" passed on "March 2, 2026".
+4. If a claim swaps an amount in its own quote for a different one, it is dropped. Before, the pipeline searched the other passages for the number and cited whichever one had it.
+5. A capitalized name that the cited document never mentions drops the claim.
+
+**Limits.**
+
+- The corruptions are made by rules, one at a time, on clause text. Real model errors are messier and their mix is unknown, so there is no overall catch rate here, and none should be computed from this table.
+- The same author wrote the corruptions and the new rules. Held-out contracts guard against fitting to particular contracts, not against missing a kind of error.
+- Some rows are small: 7 dollar cases, 14 amounts in words and 30 dates. Read 0% and 100% as "none seen" and "all seen" in that many cases.
+- 284 of 1,244 answered questions had no annotated clause of suitable length in the retrieved passages and are left out.
+- A negation rule was not added. Contracts say "may not without consent" and answers say "needs consent", and there is no labelled set of real paraphrases to measure what such a rule would wrongly drop.
+- Names in all capitals, and parties named elsewhere in the same contract, are not caught by the name check.
+
+```sh
+python -m benchmarks.unsupported --cuad .local/cuad/data --split test   # under a minute on 4 cores
+```
 
 ## Reproducibility notes
 

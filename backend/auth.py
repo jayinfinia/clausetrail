@@ -1,6 +1,5 @@
 import hmac
 from fastapi import HTTPException, Request
-from backend import config
 
 USERS = {
     'alex': {'id': 'alex', 'name': 'Alex Morgan', 'role': 'reviewer', 'groups': ['research', 'legal']},
@@ -9,7 +8,7 @@ USERS = {
 }
 
 def user(request: Request):
-    identity = USERS.get(request.session.get('user'))
+    identity = USERS.get(request.session.get('user',''))
     if not identity:
         raise HTTPException(401, 'Sign in to the fictional demo')
     if request.method not in ('GET', 'HEAD', 'OPTIONS'):

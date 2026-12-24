@@ -45,7 +45,7 @@ class Embedder:
             out[rows]=pooled/np.maximum(np.linalg.norm(pooled,axis=1,keepdims=True),1e-12)
         return out
 
-_embedder=None; _vectors=OrderedDict(); _lock=threading.Lock()
+_embedder=None; _vectors:OrderedDict=OrderedDict(); _lock=threading.Lock()
 
 def model_dir():
     return os.getenv('EMBEDDING_MODEL_DIR','').strip()

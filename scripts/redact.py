@@ -113,7 +113,7 @@ def main():
             print(f"[{i}/{len(originals)}] {row.get('redactions', '-'):>3} redactions, {row.get('residual', '-')} left  {row.get('engine', 'error'):9} {row['seconds']:>5}s  {row['file']}" + (f"  ERROR {row['error']}" if 'error' in row else ''), flush=True)
 
     matched = {r.get('reference') for r in rows}
-    for key, ref in refs.items():
+    for _key, ref in refs.items():
         rel = ref.relative_to(ref_root or src).as_posix()
         if rel in matched:
             continue

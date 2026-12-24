@@ -325,7 +325,7 @@ def eval_redaction(contracts, sample_size=40):
     for c in contracts:
         text = c['text']; chars += len(text)
         spans, _ = detect.find(text, 'standard')
-        for s, e, cat, src in spans:
+        for s, e, cat, _src in spans:
             flags.append({'contract': c['title'][:60], 'category': cat, 'value_chars': e - s,
                           # The flagged value is masked so results never republish account numbers, even from public filings.
                           'context': re.sub(r'\s+', ' ', re.sub(r'\d', '#', text[max(0, s - 70):s]) + '[[' + re.sub(r'[0-9A-Za-z]', '#', text[s:e]) + ']]'

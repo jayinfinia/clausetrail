@@ -28,6 +28,12 @@ Test: explain it to someone outside engineering, then have them say it back.
 **Predict:** a keyword score of 14.2 and a cosine similarity of 0.61. How would you combine them, and what goes wrong if you add them?
 <details><summary>Check</summary>The scales differ, so the larger one dominates. Rank fusion uses only positions: each list adds 1/(5 + rank). Work it by hand for a passage ranked 1st and 9th against one ranked 3rd and 3rd (ranks count from zero in the code), then run `fuse()`.</details>
 
+**Predict:** search finds the right clause 95% of the time in one contract. You search 102 contracts with the same budget, and the question names the company. What happens to the hit rate, and why?
+<details><summary>Check</summary>It fell to 22%. Every contract has a governing-law clause, so all of them match, and the budget was shared fairly among them. Fair was wrong here. See "Searching a whole collection" in docs/EVALUATION.md, then read `named_parties()`.</details>
+
+**Predict:** the word "agreement" is left out of the index because it is everywhere. What does a test that asks "is this word rare in the index?" say about it?
+<details><summary>Check</summary>It says yes, because the count is zero. That bug made questions containing "this agreement" focus on one contract. See `common()` and the test about contract words.</details>
+
 **Predict:** you shrink windows from 1,800 to 600 characters and hit rate rises. What could still have got worse?
 <details><summary>Check</summary>Clauses can be cut in half and still count as a hit. At 10,000 characters on dev, hit rose from 86.4 to 89.3 while whole-clause coverage fell from 84.4 to 82.8. Adding the next window recovered it. See `experiments_dev.json`.</details>
 
@@ -66,7 +72,9 @@ For each one, say what the user sees, then find the code: the model server is do
 2. **The metric that hid clipped clauses.** A stricter metric showed no gain where the first one showed several points.
 3. **Memory that never came back.** ONNX Runtime kept its largest allocation. Smaller batches and no arena fixed it.
 4. **The slow part was the database read.** Faster search alone barely raised throughput under load. Reading only the contracts in scope did.
-5. **"Half the context, same quality".** It looked true on dev with an earlier setting and failed on test, so it is not claimed.
+5. **Measuring only the easy case.** Every benchmark searched one contract. Over 102 the same search found 22% of clauses.
+6. **A cache smaller than the data.** At 510 contracts with room for 256, each question evicted what the next one needed, so the cache never helped.
+7. **"Half the context, same quality".** It looked true on dev with an earlier setting and failed on test, so it is not claimed.
 
 ## 4. Questions
 
@@ -123,3 +131,4 @@ Do these on a branch, by hand. Predict the result in writing before each run.
 6. **Attack the quote check.** Write ten altered quotes that you think will pass. Turn any that do into tests.
 7. **Kill a worker.** Stop the worker in the middle of an import, and predict and then watch the recovery.
 8. **Grade answers.** Run `benchmarks.answers` and grade at least 100 rows yourself. This is the project's most important missing number, and a person has to produce it.
+9. **Ask about everyone.** Questions that name nobody still find the clause in only 27% of the contracts that have it, across 102. Design something better, measure it on dev with `benchmarks.collection`, and say what it costs.

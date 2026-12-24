@@ -1,0 +1,238 @@
+# FROZEN BASELINE. Copy of backend/services/retrieval.py at commit e6938db, kept only so that benchmarks/ can
+# compare the current retriever with it. Never edit or import from product code.
+"""Bounded retrieval with original offsets and deterministic ranking.
+
+Three steps: index (split each document into passage windows and count terms, cached by content), score
+(BM25-style lexical score, optionally fused with a local embedding model, see embeddings.py) and select
+(fill the context budget fairly across documents)."""
+import hashlib
+import math
+import re
+import threading
+from collections import Counter, OrderedDict
+
+from backend.services import embeddings
+
+STOP={'the','and','for','what','which','does','can','are','how','that','this','with','from','about','please','tell','under','have','has','our','their','agreement','agreements'}
+SYNONYMS=[{'redistribute','redistribution','transfer','share','sharing','third','parties'}, {'confidential','confidentiality','disclose','disclosure','secret'}, {'end','expiration','expire','expiry','term','termination'}, {'return','destroy','destruction','dispose','disposal'}, {'consent','approval','permission','permitted'}, {'renew','renewal','extend','extension'}, {'use','uses','purpose','permitted','evaluation','research'}, {'restrictions','restriction','obligations','obligation','recipient','must','prohibited','confidentiality','renewal','permitted'}]
+
+def stem(word):
+    """Light, consistent suffix stripping so 'expires', 'expired', 'expiring' and 'expire' all become 'expir'.
+    Applied to questions and passages alike; conservative with short words and numbers."""
+    if len(word)<=4 or word.isdigit() or word.endswith(('ss','us','is')):return word
+    for suffix,keep in (('ies','y'),('ing',''),('ed',''),('es',''),('s','')):
+        if word.endswith(suffix) and len(word)-len(suffix)>=4:
+            word=word[:-len(suffix)]+keep;break
+    return word[:-1] if word.endswith('e') and len(word)>4 else word
+
+def terms(text):
+    return [stem(word) for word in re.findall(r'[a-z0-9]{2,}',text.casefold()) if word not in STOP]
+
+SYNONYMS=[{stem(w) for w in group} for group in SYNONYMS]
+
+WINDOW,STRIDE=600,450  # characters; small windows rank better, and adjacent ones are merged before they are sent
+CACHE_DOCUMENTS=256
+
+class DocumentIndex:
+    """Passage windows and term statistics of one document. Holds text and counts only, never review state."""
+    __slots__=('fingerprint','passages','lengths','postings','terms')
+    def __init__(self,fingerprint,blocks):
+        self.fingerprint=fingerprint; self.passages=[]; self.lengths=[]; self.postings={}
+        for block in blocks:
+            text=block['text']
+            for start in range(0,len(text),STRIDE):
+                passage=text[start:start+WINDOW]
+                if not passage.strip():continue
+                tokens=Counter(terms(passage)); i=len(self.passages)
+                self.passages.append((str(block['id']),block['locator'],passage,start)); self.lengths.append(sum(tokens.values()))
+                for word,count in tokens.items():self.postings.setdefault(word,[]).append((i,count))
+        self.terms=set(self.postings)
+
+_cache=OrderedDict(); _lock=threading.Lock()
+
+def fingerprint(blocks):
+    """Content hash of a document's blocks: any change to text, order or locators gives a new index."""
+    digest=hashlib.blake2b(digest_size=16)
+    for b in blocks:
+        for part in (str(b['id']),str(b['locator']),b['text']):
+            raw=part.encode('utf-8','surrogatepass'); digest.update(len(raw).to_bytes(8,'little')); digest.update(raw)
+    return digest.hexdigest()
+
+def document_index(record):
+    """The cached index of a record the caller is already authorized to read. The key is the content itself,
+    so a stale or another document's index cannot be returned; the least recently used are dropped."""
+    blocks=record.blocks or []; key=fingerprint(blocks)
+    with _lock:
+        found=_cache.get(key)
+        if found is not None:_cache.move_to_end(key);return found
+    built=DocumentIndex(key,blocks)
+    with _lock:
+        _cache[key]=built
+        while len(_cache)>CACHE_DOCUMENTS:_cache.popitem(last=False)
+    return built
+
+def forget(record):
+    """Drop a deleted document's text and vectors from memory and disk."""
+    key=fingerprint(record.blocks or [])
+    with _lock:_cache.pop(key,None)
+    embeddings.forget(key)
+
+def warm(record):
+    """Prepare a newly imported document so that its first question does not pay for indexing."""
+    index=document_index(record)
+    if embeddings.enabled():embeddings.document_vectors(index)
+
+def clear_cache():
+    with _lock:_cache.clear()
+
+def expand(question_terms):
+    expanded=set(question_terms)
+    for group in SYNONYMS:
+        if question_terms & group:expanded.update(group)
+    return sorted(expanded)  # sorted: float sums, and so ties, do not depend on hash order
+
+def lexical_scores(question_terms,indexes):
+    """One list of BM25-style scores per document, with term statistics over the documents in scope."""
+    total=sum(len(ix.passages) for ix in indexes); avg=sum(sum(ix.lengths) for ix in indexes)/max(1,total) or 1
+    scores=[[0.0]*len(ix.passages) for ix in indexes]
+    for word in expand(question_terms):
+        hits=[(n,ix.postings[word]) for n,ix in enumerate(indexes) if word in ix.postings]
+        if not hits:continue
+        df=sum(len(p) for _,p in hits); weight=math.log(1+(total-df+.5)/(df+.5))*2.2*(1 if word in question_terms else .45)
+        for n,postings in hits:
+            lengths=indexes[n].lengths; row=scores[n]
+            for i,tf in postings:row[i]+=weight*tf/(tf+1.2*(.25+.75*lengths[i]/avg))
+    return scores
+
+RRF_K=5             # reciprocal rank fusion constant, chosen on CUAD dev
+FEW_DOCUMENTS=5     # up to this many matched documents each get a reserved opening and a wide share
+EXPAND=(1,)         # also take the window after a match: small windows alone clip long clauses
+MAX_PASSAGE=1800    # merged passages stay short enough to check at a glance and to quote in full
+
+def fuse(lexical,dense):
+    """Reciprocal rank fusion: only the two rankings are combined, so their score scales never need calibrating."""
+    total=[0.0]*len(lexical)
+    for scores in (lexical,dense):
+        for rank,i in enumerate(sorted(range(len(scores)),key=lambda i:-scores[i])):total[i]+=1/(RRF_K+rank)
+    return total
+
+def retrieve(question,records,limit=120,budget=20000,per_doc_limit=None,lead_chars=1500,dense=None,expand_by=EXPAND):
+    """Choose passages for a question within a character budget.
+
+    Windows are ranked by lexical score, fused with embedding similarity when a local model is configured
+    (dense=False forces lexical only). limit and per_doc_limit count windows; None gives a few matched
+    documents an even share of the limit and many documents at least 3 windows each, so one repetitive agreement
+    cannot crowd out the others. lead_chars reserves the
+    start of each matched document, where titles, parties and dates sit and ranking rarely reaches: up front
+    when few documents are in scope, after ranking otherwise. Overlapping or touching windows of a block are
+    merged, so the budget counts every character once. Settings were chosen on the CUAD dev split
+    (see docs/EVALUATION.md)."""
+    empty={'passages_total':0,'passages_sent':0,'truncated':False}
+    q=set(terms(question)); indexes=[document_index(r) for r in records]
+    windows=[(n,i) for n,index in enumerate(indexes) for i in range(len(index.passages))]  # (document, window)
+    if not windows:return [],empty
+    named=named_documents(question,q,records,indexes)
+    size=lambda n:sum(len(str(b['text'])) for b in (records[n].blocks or []) if b['text'].strip())
+    # Preserve whole short documents: ranking alone loses qualifications and broad summaries.
+    focused=[n for n in range(len(records)) if not named or n in named]
+    complete=sum(map(size,focused))<=budget and sum(len(indexes[n].passages) for n in focused)<=limit
+    picked=Selection(indexes,budget)
+    if complete:
+        for n in focused:
+            for i in range(len(indexes[n].passages)):picked.add(n,i)
+    else:
+        lexical=[x for row in lexical_scores(q,indexes) for x in row]; scores=lexical; close=set()
+        similarity=embeddings.similarities(question,indexes) if dense is not False else None
+        if similarity is not None:
+            scores=fuse(lexical,similarity)
+            close={windows[i][0] for i in sorted(range(len(windows)),key=lambda i:-similarity[i])[:limit]}
+        # A document takes part when it shares words with the question or is among the closest in meaning.
+        matched=named|close|{n for (n,_),x in zip(windows,lexical) if x>0}
+        if len(records)==1:matched={0}  # explicit document scope
+        ranked=sorted((k for k in range(len(windows)) if windows[k][0] in matched and (similarity is not None or lexical[k]>0 or windows[k][0] in named)),
+                      key=lambda k:(-(scores[k]+(8 if windows[k][0] in named else 0)),windows[k]))
+        if not ranked:ranked=[k for k in range(len(windows)) if windows[k][0] in matched]
+        rounds={}
+        for k in ranked:rounds.setdefault(windows[k][0],[]).append(windows[k])
+        few=len(rounds)<=FEW_DOCUMENTS; count=Counter()
+        share=per_doc_limit or (limit//max(1,len(rounds)) if few else max(3,40//len(rounds)))
+        def opening(n):
+            used=0
+            for i,(_,_,text,_) in enumerate(indexes[n].passages):
+                if used>=lead_chars:return
+                yield i
+                used+=len(text)
+        if few:
+            for n in rounds:
+                for i in opening(n):
+                    if len(picked)<limit:picked.add(n,i)
+        # Round-robin by rank so repeated clauses across many agreements do not crowd out other documents.
+        for level in range(share):
+            for items in rounds.values():
+                if level<len(items) and len(picked)<limit and picked.add(*items[level]):
+                    n,i=items[level]; count[n]+=1; block=indexes[n].passages[i][0]
+                    for j in expand_by:  # complete the clause around the match, within its own block
+                        if 0<=i+j<len(indexes[n].passages) and indexes[n].passages[i+j][0]==block and len(picked)<limit:picked.add(n,i+j)
+        if not few:
+            for n in list(count):
+                for i in opening(n):
+                    if count[n]<share and picked.add(n,i):count[n]+=1
+    position={r.id:n for n,r in enumerate(records)}
+    # Add the reviewed amendment's cited block if a selected parent's facts reference it.
+    for n in picked.documents():
+        for fact in records[n].approved.values():
+            m=position.get(fact.get('source_agreement_id'))
+            if m is None:continue
+            for i,p in enumerate(indexes[m].passages):
+                if p[0]==str(fact.get('evidence')):picked.add(m,i)
+    selected=[]
+    for n,block_id,locator,start,text in picked.passages():
+        r=records[n]
+        selected.append({'agreement_id':r.id,'filename':r.filename,'block_id':block_id,'locator':locator,'text':text,'start':start,'end':start+len(text),'version':r.source_version,'digest':r.digest,'revision':r.revision,'executed':r.executed,'parent_id':r.parent_id,'reviewed_facts':r.approved,'source_id':f'S{len(selected)+1}'})
+    return selected,{'passages_total':len(windows),'passages_sent':len(picked),'documents_total':len(records),'documents_sent':len(picked.documents()),'truncated':len(picked)<len(windows),
+                     'characters_sent':picked.used,'character_budget':budget,'strategy':'complete source context' if complete else 'ranked passages (lexical and embedding)' if similarity is not None else 'ranked passages'}
+
+class Selection:
+    """Chosen windows, in rank order, within a budget that counts overlapping text once."""
+    def __init__(self,indexes,budget):
+        self.indexes=indexes; self.budget=budget; self.used=0; self.chosen={}
+    def __len__(self):return len(self.chosen)
+    def documents(self):return list(dict.fromkeys(n for n,_ in self.chosen))
+    def add(self,n,i):
+        if (n,i) in self.chosen:return False
+        passages=self.indexes[n].passages; block,_,text,start=passages[i]; low,high=start,start+len(text)
+        # Only direct neighbours can overlap, because the stride is more than half a window.
+        if (n,i-1) in self.chosen and passages[i-1][0]==block:low=max(low,min(high,passages[i-1][3]+len(passages[i-1][2])))
+        if (n,i+1) in self.chosen and passages[i+1][0]==block:high=min(high,max(low,passages[i+1][3]))
+        if self.used+high-low>self.budget:return False
+        self.chosen[(n,i)]=len(self.chosen); self.used+=high-low;return True
+    def passages(self):
+        """Merge touching windows of a block, cut at MAX_PASSAGE, and order by the best-ranked window inside."""
+        runs=[]
+        for n,i in sorted(self.chosen):
+            block,locator,text,start=self.indexes[n].passages[i]; rank=self.chosen[(n,i)]; last=runs[-1] if runs else None
+            if last and last['key']==(n,i-1) and last['block']==block and start<=last['start']+len(last['text']):
+                text=text[last['start']+len(last['text'])-start:]; start=last['start']+len(last['text'])
+                room=MAX_PASSAGE-len(last['text'])
+                if len(text)<=room:
+                    last['text']+=text; last['key']=(n,i); last['rank']=min(last['rank'],rank);continue
+            if text.strip():runs.append({'key':(n,i),'n':n,'block':block,'locator':locator,'start':start,'text':text,'rank':rank})
+        return [(r['n'],r['block'],r['locator'],r['start'],r['text']) for r in sorted(runs,key=lambda r:r['rank'])]
+
+GENERIC_NAME={'fictional','example','demo','labs','lab','research'}
+GENERIC_FILE=GENERIC_NAME|{'scanned','copy','final','signed','executed','draft'}
+
+def named_documents(question,q,records,indexes):
+    """Positions of agreements the question names, by counterparty or file name, with their amendments."""
+    rare=max(2,len(records)//4)  # a party often has an agreement, an amendment and a renewal
+    distinctive=lambda word:len(word)>=3 and sum(word in ix.terms for ix in indexes)<=rare
+    named=set()
+    for n,(r,index) in enumerate(zip(records,indexes)):
+        party=str(r.approved.get('counterparty',{}).get('value') or r.proposals.get('counterparty',{}).get('value') or '')
+        key=set(terms(party))-GENERIC_NAME
+        # Before a counterparty is extracted, a distinctive file-name word that also occurs in the document's own
+        # text names it too ("the Lark MTA" for "Lark Fictional Biosciences - Material Transfer Agreement.docx").
+        file_words=set(terms(re.sub(r'\.[A-Za-z0-9]{1,5}$','',r.filename)))-GENERIC_FILE
+        if (key and key<=q) or any(map(distinctive,key&q)) or any(w in index.terms and distinctive(w) for w in file_words&q) or r.filename.casefold() in question.casefold():named.add(n)
+    ids={records[n].id for n in named}
+    return named|{n for n,r in enumerate(records) if r.parent_id in ids} if named else named

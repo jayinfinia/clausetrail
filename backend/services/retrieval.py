@@ -7,6 +7,7 @@ import hashlib
 import math
 import re
 import threading
+from array import array
 from collections import Counter, OrderedDict
 
 from backend.services import embeddings
@@ -29,11 +30,34 @@ def terms(text):
 SYNONYMS=[{stem(w) for w in group} for group in SYNONYMS]
 
 WINDOW,STRIDE=600,450  # characters; small windows rank better, and adjacent ones are merged before they are sent
-CACHE_DOCUMENTS=256
+CACHE_DOCUMENTS=1000  # beyond this every question rebuilds indexes, which takes seconds
+
+OPENING=6000  # characters searched for the parties, which sit after any cover page and table of contents
+_SUFFIX=r'(?:Inc(?:orporated)?|INC(?:ORPORATED)?|Corp(?:oration)?|CORP(?:ORATION)?|Company|COMPANY|Co|CO|LLC|L\.L\.C|Ltd|LTD|Limited|LIMITED|LP|L\.P|LLP|L\.L\.P|PLC|plc|N\.V|NV|B\.V|BV|GmbH|GMBH|AG|S\.A|SA|N\.A|Pty|PTY)'
+_PARTY=re.compile(r"((?:[a-z]?[A-Z0-9][\w&'’.\-]*,?\s+)(?:(?:[a-z]?[A-Z0-9][\w&'’.\-]*|of|and|the|de|&),?\s+){0,6}?)\(?"+_SUFFIX+r'\b')
+_NOT_PARTY={'the','a','an','this','agreement','between','among','and','by','of','exhibit','dated','inc','corp','corporation','llc','ltd','limited','co','company','lp','llp','plc','with','to'}
+_ROLES={'first','second','third','new','licensor','licensee','sublicensee','merger','amendment','amended','restated','renewal','exclusivity','exclusive','termination','party','parties','affiliate','affiliates','customer','customers'}
+
+def words(text):
+    return re.findall(r'[a-z0-9]+',text.casefold())
+
+def party_names(blocks):
+    """Company names in a document's opening, as word tuples without the legal suffix: 'Antares Pharma, Inc.' gives
+    ('antares','pharma'). Used only to see which agreement a question is about, never shown as a fact."""
+    text='';found=set()
+    for block in blocks:
+        text+=str(block['text'])+' '
+        if len(text)>=OPENING:break
+    for m in _PARTY.finditer(re.sub(r'\s+',' ',text[:OPENING])):
+        name=words(m.group(1))
+        while name and name[0] in _NOT_PARTY:name=name[1:]
+        while name and name[-1] in _NOT_PARTY:name=name[:-1]
+        if name and len(''.join(name))>=3:found.add(tuple(name))
+    return found
 
 class DocumentIndex:
     """Passage windows and term statistics of one document. Holds text and counts only, never review state."""
-    __slots__=('fingerprint','passages','lengths','postings','terms')
+    __slots__=('fingerprint','passages','lengths','postings','terms','parties')
     def __init__(self,fingerprint,blocks):
         self.fingerprint=fingerprint; self.passages=[]; self.lengths=[]; self.postings={}
         for block in blocks:
@@ -43,18 +67,18 @@ class DocumentIndex:
                 if not passage.strip():continue
                 tokens=Counter(terms(passage)); i=len(self.passages)
                 self.passages.append((str(block['id']),block['locator'],passage,start)); self.lengths.append(sum(tokens.values()))
-                for word,count in tokens.items():self.postings.setdefault(word,[]).append((i,count))
-        self.terms=set(self.postings)
+                for word,count in tokens.items():self.postings.setdefault(word,array('I')).extend((i,count))  # window, count, window, ...
+        self.terms=set(self.postings); self.parties=party_names(blocks)
 
 _cache=OrderedDict(); _lock=threading.Lock()
 
 def fingerprint(blocks):
     """Content hash of a document's blocks: any change to text, order or locators gives a new index."""
-    digest=hashlib.blake2b(digest_size=16)
+    parts=[]
     for b in blocks:
         for part in (str(b['id']),str(b['locator']),b['text']):
-            raw=part.encode('utf-8','surrogatepass'); digest.update(len(raw).to_bytes(8,'little')); digest.update(raw)
-    return digest.hexdigest()
+            raw=part.encode('utf-8','surrogatepass'); parts.append(len(raw).to_bytes(8,'little')); parts.append(raw)
+    return hashlib.blake2b(b''.join(parts),digest_size=16).hexdigest()  # one call: hashing piece by piece is far slower
 
 def document_index(record):
     """The cached index of a record the caller is already authorized to read. The key is the content itself,
@@ -96,23 +120,54 @@ def lexical_scores(question_terms,indexes):
     for word in expand(question_terms):
         hits=[(n,ix.postings[word]) for n,ix in enumerate(indexes) if word in ix.postings]
         if not hits:continue
-        df=sum(len(p) for _,p in hits); weight=math.log(1+(total-df+.5)/(df+.5))*2.2*(1 if word in question_terms else .45)
+        df=sum(len(p) for _,p in hits)//2; weight=math.log(1+(total-df+.5)/(df+.5))*2.2*(1 if word in question_terms else .45)
         for n,postings in hits:
             lengths=indexes[n].lengths; row=scores[n]
-            for i,tf in postings:row[i]+=weight*tf/(tf+1.2*(.25+.75*lengths[i]/avg))
+            for i,tf in zip(postings[::2],postings[1::2]):row[i]+=weight*tf/(tf+1.2*(.25+.75*lengths[i]/avg))
     return scores
 
 RRF_K=5             # reciprocal rank fusion constant, chosen on CUAD dev
 FEW_DOCUMENTS=5     # up to this many matched documents each get a reserved opening and a wide share
 EXPAND=(1,)         # also take the window after a match: small windows alone clip long clauses
+NAMED_SHARE=.85     # of the budget, for agreements the question names, when others are in scope too
 MAX_PASSAGE=1800    # merged passages stay short enough to check at a glance and to quote in full
+
+def best_first(scores):
+    """Positions from highest to lowest score; equal scores keep their order."""
+    return sorted(range(len(scores)),key=scores.__getitem__,reverse=True)
 
 def fuse(lexical,dense):
     """Reciprocal rank fusion: only the two rankings are combined, so their score scales never need calibrating."""
     total=[0.0]*len(lexical)
     for scores in (lexical,dense):
-        for rank,i in enumerate(sorted(range(len(scores)),key=lambda i:-scores[i])):total[i]+=1/(RRF_K+rank)
+        for rank,i in enumerate(best_first(scores)):total[i]+=1/(RRF_K+rank)
     return total
+
+def fill(picked,rounds,indexes,limit,per_doc_limit,lead_chars,expand_by):
+    """Add the ranked windows of some documents ({document: windows, best first}) until limit or budget is reached."""
+    few=len(rounds)<=FEW_DOCUMENTS; count=Counter()
+    share=per_doc_limit or (limit//max(1,len(rounds)) if few else max(3,40//len(rounds)))
+    def opening(n):
+        used=0
+        for i,(_,_,text,_) in enumerate(indexes[n].passages):
+            if used>=lead_chars:return
+            yield i
+            used+=len(text)
+    if few:
+        for n in rounds:
+            for i in opening(n):
+                if len(picked)<limit:picked.add(n,i)
+    # Round-robin by rank so repeated clauses across many agreements do not crowd out other documents.
+    for level in range(share):
+        for items in rounds.values():
+            if level<len(items) and len(picked)<limit and picked.add(*items[level]):
+                n,i=items[level]; count[n]+=1; block=indexes[n].passages[i][0]
+                for j in expand_by:  # complete the clause around the match, within its own block
+                    if 0<=i+j<len(indexes[n].passages) and indexes[n].passages[i+j][0]==block and len(picked)<limit:picked.add(n,i+j)
+    if not few:
+        for n in list(count):
+            for i in opening(n):
+                if count[n]<share and picked.add(n,i):count[n]+=1
 
 def retrieve(question,records,limit=120,budget=20000,per_doc_limit=None,lead_chars=1500,dense=None,expand_by=EXPAND):
     """Choose passages for a question within a character budget.
@@ -143,38 +198,20 @@ def retrieve(question,records,limit=120,budget=20000,per_doc_limit=None,lead_cha
         similarity=embeddings.similarities(question,indexes) if dense is not False else None
         if similarity is not None:
             scores=fuse(lexical,similarity)
-            close={windows[i][0] for i in sorted(range(len(windows)),key=lambda i:-similarity[i])[:limit]}
+            close={windows[i][0] for i in best_first(similarity)[:limit]}
         # A document takes part when it shares words with the question or is among the closest in meaning.
         matched=named|close|{n for (n,_),x in zip(windows,lexical) if x>0}
         if len(records)==1:matched={0}  # explicit document scope
-        ranked=sorted((k for k in range(len(windows)) if windows[k][0] in matched and (similarity is not None or lexical[k]>0 or windows[k][0] in named)),
-                      key=lambda k:(-(scores[k]+(8 if windows[k][0] in named else 0)),windows[k]))
+        ranked=[k for k in best_first(scores) if windows[k][0] in matched and (similarity is not None or lexical[k]>0 or windows[k][0] in named)]
         if not ranked:ranked=[k for k in range(len(windows)) if windows[k][0] in matched]
         rounds={}
         for k in ranked:rounds.setdefault(windows[k][0],[]).append(windows[k])
-        few=len(rounds)<=FEW_DOCUMENTS; count=Counter()
-        share=per_doc_limit or (limit//max(1,len(rounds)) if few else max(3,40//len(rounds)))
-        def opening(n):
-            used=0
-            for i,(_,_,text,_) in enumerate(indexes[n].passages):
-                if used>=lead_chars:return
-                yield i
-                used+=len(text)
-        if few:
-            for n in rounds:
-                for i in opening(n):
-                    if len(picked)<limit:picked.add(n,i)
-        # Round-robin by rank so repeated clauses across many agreements do not crowd out other documents.
-        for level in range(share):
-            for items in rounds.values():
-                if level<len(items) and len(picked)<limit and picked.add(*items[level]):
-                    n,i=items[level]; count[n]+=1; block=indexes[n].passages[i][0]
-                    for j in expand_by:  # complete the clause around the match, within its own block
-                        if 0<=i+j<len(indexes[n].passages) and indexes[n].passages[i+j][0]==block and len(picked)<limit:picked.add(n,i+j)
-        if not few:
-            for n in list(count):
-                for i in opening(n):
-                    if count[n]<share and picked.add(n,i):count[n]+=1
+        about={n:items for n,items in rounds.items() if n in named}; others={n:items for n,items in rounds.items() if n not in named}
+        if about and others:
+            # The question names these agreements, so they get most of the budget; the rest keeps comparisons possible.
+            picked.budget=int(budget*NAMED_SHARE); fill(picked,about,indexes,int(limit*NAMED_SHARE),per_doc_limit,lead_chars,expand_by)
+            picked.budget=budget; fill(picked,others,indexes,limit,per_doc_limit,lead_chars,expand_by)
+        else:fill(picked,rounds,indexes,limit,per_doc_limit,lead_chars,expand_by)
     position={r.id:n for n,r in enumerate(records)}
     # Add the reviewed amendment's cited block if a selected parent's facts reference it.
     for n in picked.documents():
@@ -220,17 +257,37 @@ class Selection:
 GENERIC_NAME={'fictional','example','demo','labs','lab','research'}
 GENERIC_FILE=GENERIC_NAME|{'scanned','copy','final','signed','executed','draft'}
 
+def named_parties(question,indexes):
+    """Positions of agreements whose opening names a company that the question names, in full ("Antares Pharma") or by
+    a first word that few agreements use ("Antares"). A company found in more than half of them, such as the
+    workspace owner, tells nothing apart and is ignored."""
+    asked=words(question); text=' '+' '.join(asked)+' '; full={}; short={}
+    rare=max(2,len(indexes)//4); most=max(2,len(indexes)//2); seen={}
+    def common(word):
+        if word not in seen:seen[word]=word in STOP or word in _NOT_PARTY or word in _ROLES or word.isdigit() or sum(stem(word) in ix.terms for ix in indexes)>rare
+        return seen[word]
+    for n,index in enumerate(indexes):
+        for party in index.parties:
+            # The captured run can start too early ("April 7 2020 Bank of America"), so a tail of it counts as the name.
+            tail=next((party[i:] for i in range(len(party)) if f" {' '.join(party[i:])} " in text),())
+            if len(tail)>1 and not all(map(common,tail)) or len(tail)==len(party)==1 and len(tail[0])>=4 and not common(tail[0]):full.setdefault(tail,set()).add(n);continue
+            for i,word in enumerate(party):
+                if len(word)>=4 and word in asked and (i==0 or party[i-1] in _NOT_PARTY or party[i-1].isdigit()) and not common(word):short.setdefault(word,set()).add(n)
+    covered={w for party in full for w in party}
+    return {n for group in [*full.values(),*(found for word,found in short.items() if word not in covered)] if len(group)<=most for n in group}
+
 def named_documents(question,q,records,indexes):
-    """Positions of agreements the question names, by counterparty or file name, with their amendments."""
+    """Positions of agreements the question names, by party, counterparty or file name, with their amendments."""
     rare=max(2,len(records)//4)  # a party often has an agreement, an amendment and a renewal
     distinctive=lambda word:len(word)>=3 and sum(word in ix.terms for ix in indexes)<=rare
-    named=set()
+    named=named_parties(question,indexes); by_party=bool(named)
     for n,(r,index) in enumerate(zip(records,indexes)):
         party=str(r.approved.get('counterparty',{}).get('value') or r.proposals.get('counterparty',{}).get('value') or '')
         key=set(terms(party))-GENERIC_NAME
+        if (key and key<=q) or any(map(distinctive,key&q)) or r.filename.casefold() in question.casefold():named.add(n);continue
         # Before a counterparty is extracted, a distinctive file-name word that also occurs in the document's own
         # text names it too ("the Lark MTA" for "Lark Fictional Biosciences - Material Transfer Agreement.docx").
         file_words=set(terms(re.sub(r'\.[A-Za-z0-9]{1,5}$','',r.filename)))-GENERIC_FILE
-        if (key and key<=q) or any(map(distinctive,key&q)) or any(w in index.terms and distinctive(w) for w in file_words&q) or r.filename.casefold() in question.casefold():named.add(n)
+        if not by_party and any(w in index.terms and distinctive(w) for w in file_words&q):named.add(n)
     ids={records[n].id for n in named}
     return named|{n for n,r in enumerate(records) if r.parent_id in ids} if named else named

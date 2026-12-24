@@ -86,6 +86,7 @@ Problems that do not stop reading are stored as content-free warnings in `labels
 
 - **The cache key is the text itself.** An edited document gets a new key, so an old index is never used. A cached index holds no review state or permissions: those are read from the record on every question, after the access check.
 - **Rank fusion instead of a weighted sum,** because keyword scores and cosine similarities have different scales. It has one constant and needs no training.
+- **A named company decides where the budget goes.** Company names are read from each document's opening. If the question names one, its agreements get 85% of the budget. The names only steer search: they are never shown as facts or saved.
 - **No vector database.** A question compares against the windows of the agreements in scope, a matrix product that takes milliseconds at this size. A database would add a service to run and a second copy of sensitive data to delete.
 - **Vectors are derived from contract text,** so they are treated like it: stored under `DATA_DIR/embeddings`, removed when the agreement is deleted.
 - **If the embedding model is configured but missing, questions fail with a clear error** rather than silently using a weaker search. If embedding fails during import, the import still succeeds and the next question computes what is missing.

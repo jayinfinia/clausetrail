@@ -39,6 +39,7 @@ So the honest description is: at an equal small budget, tuning was worth about 1
 | Document-level splits | Present | Added a near-duplicate check and contract-level intervals |
 | Inference caching | Missing | Index and vector caches keyed by content |
 | Quantization | Missing | int8 against fp32 measured |
+| Search across many contracts | Present, never measured. 22.2% hit rate over 102 contracts at 20,000 characters | Focuses on the contract the question names. 88.7% |
 | Performance monitoring | Missing | `/api/metrics` |
 | Load and latency benchmarks | Missing | Added |
 | Answer correctness | Missing. Only "cites the annotated clause" existed | 100-question run done and grading sheet written. **Not graded yet** |
@@ -52,5 +53,6 @@ So the honest description is: at an equal small budget, tuning was worth about 1
 - [x] Negative results and limits documented
 - [x] End-to-end run with a local model on at least 100 questions
 - [ ] Answers graded by a person
-- [ ] Hybrid search tried with a real agreement collection. CUAD tests one contract at a time
+- [x] Search measured over a collection of up to 510 public contracts
+- [ ] Search tried with a real agreement collection and questions people actually typed
 - [ ] Jay has completed the ownership exercises in INTERVIEW_GUIDE.md

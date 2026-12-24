@@ -6,9 +6,9 @@ Only VERIFIED rows may appear in a resume as measured results. A row is VERIFIED
 
 | # | Claim | Status | Evidence | Code and tests |
 |---|---|---|---|---|
-| 1 | At a 20,000-character budget, hit rate rose from 90.2% to 94.9% on held-out contracts (+4.7 points, 95% interval 3.0 to 6.7) | VERIFIED | `benchmarks/results/retrieval_test.json` | `backend/services/retrieval.py`, `tests/test_hybrid_retrieval.py` |
-| 2 | At a 3,157-character budget, hit rate rose from 58.2% to 75.9% (+17.7 points, interval 14.0 to 21.3) | VERIFIED | same | same |
-| 3 | On the stricter whole-clause metric, 20,000 characters: 87.7% to 90.9% (+3.2 points, interval 1.5 to 5.2) | VERIFIED | same | same |
+| 1 | At a 20,000-character budget, hit rate rose from 90.2% to 94.9% on held-out contracts (+4.7 points, 95% interval 3.1 to 6.7) | VERIFIED | `benchmarks/results/retrieval_test.json` | `backend/services/retrieval.py`, `tests/test_hybrid_retrieval.py` |
+| 2 | At a 3,157-character budget, hit rate rose from 58.2% to 75.9% (+17.7 points, interval 14.0 to 21.5) | VERIFIED | same | same |
+| 3 | On the stricter whole-clause metric, 20,000 characters: 87.7% to 90.9% (+3.2 points, interval 1.5 to 5.1) | VERIFIED | same | same |
 | 4 | Embeddings add 2.0 points over the new lexical search at 20,000 characters (92.9% to 94.9%, interval 1.1 to 3.0) | VERIFIED | same | `backend/services/embeddings.py` |
 | 5 | Retrieval p95 on repeat questions fell 64%, from 24.2 ms to 8.7 ms, with hybrid search on | VERIFIED | `latency.json` | document index and vector cache |
 | 6 | int8 quantization: model file 4 times smaller (90.4 to 22.9 MB), document embedding 1.9 times faster (176 to 335 windows per second), same 94.9% hit rate at 20,000 characters | VERIFIED | `latency.json`, `retrieval_test.json`, `retrieval_test_fp32.json` | `scripts/fetch_embedding_model.py` |
@@ -34,12 +34,27 @@ Held-out contracts, one corrupted claim at a time, no model. "Before" is commit 
 - **The stricter amount rule has a cost.** When the quote stops before the fact and states another amount, 24 of 720 true claims are dropped (3.3%). Before, none were.
 - **Do not state one overall catch rate.** It would depend only on how many cases of each kind were generated.
 
+### Searching a whole collection
+
+Held-out contracts, 20,000-character budget for the whole collection. The question names a party and nothing says which contract is meant. "Before" is commit e6938db, the version merged on 2026-12-23.
+
+| # | Claim | Status | Evidence | Code and tests |
+|---|---|---|---|---|
+| S1 | With 102 contracts searched at once, hit rate rose from 22.2% to 88.7% (+66.5 points, interval 61.3 to 71.9) on 1,213 questions that give the company name | VERIFIED. Names came from the lawyers' annotations, so real questions may be harder | `benchmarks/results/collection_test.json` | `named_parties()` and `fill()` in `backend/services/retrieval.py`, `NamedPartyTests` |
+| S2 | With only the first word of the name, in lower case: 30.4% to 79.6% (+49.2, interval 43.2 to 54.5) | VERIFIED | `collection_test_short.json` | same |
+| S3 | With 510 contracts searched: 16.5% to 87.1% (+70.6, interval 63.9 to 77.8) on 194 questions. 408 of the 510 are dev contracts, searched but never asked about | VERIFIED | `collection_test_510.json` | same |
+| S4 | With 510 contracts, p95 retrieval time per question fell from 8.2 s to 0.6 s, and index memory from 307 to 161 MB | VERIFIED, 40 questions per system | `collection_latency.json` | `CACHE_DOCUMENTS`, `DocumentIndex` |
+
+- **The slow and weak starting point was ours.** Every earlier number searched one contract at a time, so this failure had not been noticed. The 8.2 s came from a 256-document cache limit added on 2026-12-23. Never quote S1 to S4 without saying that the question names the party.
+- **It is still worse than choosing the contract first.** The same questions reach 95.4% when only the right contract is searched, against 88.7% for 102.
+- **Questions that name nobody did not improve.** "Which contracts say this?" over 102 contracts finds the clause in 26.6% of the contracts that have it, before and after. 20,000 characters cannot hold them all.
+
 ## Results that must be told with the good ones
 
 - **First question on a document is slower.** Hybrid p95 is 25.8 ms against 23.0 ms before (12.5% slower). Claim 5 is about repeat questions only.
 - **Memory went up.** The process grew by 214 MB with hybrid search and all 102 contracts loaded, against 5 MB before. int8 needs less than fp32 (301 MB).
 - **Imports are slower.** 20 contracts took 33.8 s with embeddings, against 21.5 s.
-- **Half the context is not free.** Hybrid at 10,000 characters scores 0.9 points below the old retriever at 20,000 (interval -2.7 to 1.1) and 2.3 below on whole clauses (interval -4.2 to -0.2).
+- **Half the context is not free.** Hybrid at 10,000 characters scores 0.9 points below the old retriever at 20,000 (interval -2.7 to 1.0) and 2.3 below on whole clauses (interval -4.2 to -0.3).
 - **Trained rerankers gave no clear gain.** Boosted trees were within 1 point of rank fusion on hit rate, ahead by up to 2.0 points on whole clauses, and had a lower hit rate on clause types they had not seen (`experiments_dev.json`).
 - **Retrieval scores cannot decide abstention.** At a threshold keeping 94.3% of answerable questions, only 32.5% of absent-clause questions were declined (`abstention.json`).
 - **The frozen version sent slightly less text under the 20,000 cap** (median 17,748 characters against 19,981), because it hit a passage limit and sent overlapping text. Part of claim 1 is that the new version fills its budget.

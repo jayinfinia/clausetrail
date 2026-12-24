@@ -35,6 +35,7 @@ Evaluated on the official test split of [CUAD](https://www.atticusprojectai.org/
 | Stage | Result |
 |---|---|
 | Retrieval, 20,000-character budget: the annotated clause reaches the model | **94.9%** of 1,244 questions with hybrid search, 92.9% with keyword search only (previous version 90.2%, first passages 63.7%, random passages 61.8%) |
+| Retrieval across 102 contracts at once, 20,000-character budget, question names a party | **88.7%** hybrid, 87.1% keyword only (previous version 22.2%). Questions that name nobody did not improve |
 | Retrieval, 3,157-character budget | **75.9%** hybrid, 71.2% keyword only (previous version 58.2%) |
 | Speed, hybrid against the previous version | Repeat-question p95 8.7 ms against 24.2 ms. First question on a document 25.8 ms against 23.0 ms |
 | Load, 16 clients, evidence search | 101 requests per second against 27, p95 263 ms against 801 ms |
@@ -155,7 +156,7 @@ python scripts/start.py
 
 ```sh
 pip install -r requirements-dev.txt
-python -m unittest discover -s tests -v       # 243 tests
+python -m unittest discover -s tests -v       # 250 tests
 npm ci --prefix frontend && npm run build --prefix frontend
 python -m scripts.smoke http://localhost:8000  # live HTTP flow against a running demo
 ```

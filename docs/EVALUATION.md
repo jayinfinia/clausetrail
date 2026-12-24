@@ -43,14 +43,14 @@ Section 1 below describes the previous retriever, now frozen in `benchmarks/froz
 
 | Budget (characters) | Metric | Previous | Keyword only | Hybrid | Hybrid minus previous (95% interval) |
 |---|---|---|---|---|---|
-| 3,157 | Hit | 58.2% | 71.2% | **75.9%** | +17.7 (14.0 to 21.3) |
-| 3,157 | Whole clause | 54.8% | 65.6% | **70.2%** | +15.4 (11.9 to 18.9) |
-| 5,000 | Hit | 73.7% | 78.3% | **82.4%** | +8.7 (6.7 to 10.6) |
-| 5,000 | Whole clause | 70.8% | 74.4% | **77.5%** | +6.7 (4.7 to 8.6) |
+| 3,157 | Hit | 58.2% | 71.2% | **75.9%** | +17.7 (14.0 to 21.5) |
+| 3,157 | Whole clause | 54.8% | 65.6% | **70.2%** | +15.4 (11.7 to 19.0) |
+| 5,000 | Hit | 73.7% | 78.3% | **82.4%** | +8.7 (6.8 to 10.6) |
+| 5,000 | Whole clause | 70.8% | 74.4% | **77.5%** | +6.7 (4.8 to 8.6) |
 | 10,000 | Hit | 83.7% | 86.4% | **89.3%** | +5.6 (4.1 to 7.2) |
 | 10,000 | Whole clause | 80.9% | 82.2% | **85.5%** | +4.6 (2.8 to 6.4) |
-| 20,000 | Hit | 90.2% | 92.9% | **94.9%** | +4.7 (3.0 to 6.7) |
-| 20,000 | Whole clause | 87.7% | 89.5% | **90.9%** | +3.2 (1.5 to 5.2) |
+| 20,000 | Hit | 90.2% | 92.9% | **94.9%** | +4.7 (3.1 to 6.7) |
+| 20,000 | Whole clause | 87.7% | 89.5% | **90.9%** | +3.2 (1.5 to 5.1) |
 
 102 held-out contracts, 1,244 questions. Intervals resample whole contracts.
 
@@ -67,7 +67,7 @@ Section 1 below describes the previous retriever, now frozen in `benchmarks/froz
 
 - *Trained rerankers.* Logistic regression and boosted trees on twelve features, five folds by contract, dev only. Boosted trees were 0.5 to 0.8 points behind rank fusion on hit rate and 1.2 to 2.0 ahead on whole clauses, before window expansion. On clause types missing from training, their hit rate was 0.3 to 2.6 points below fusion. Not worth a trained component.
 - *Abstaining from retrieval scores.* A model fitted on dev separates present from absent clauses with a test AUROC of 0.79 within a clause type, but document length alone gives 0.74. Keeping 94.3% of answerable questions would decline only 32.5% of the others. Abstention stays with the claim checks.
-- *Half the context.* Hybrid at 10,000 characters is 0.9 points below the previous version at 20,000 on hits (-2.7 to 1.1) and 2.3 below on whole clauses (-4.2 to -0.2). This is not equal quality at half the cost.
+- *Half the context.* Hybrid at 10,000 characters is 0.9 points below the previous version at 20,000 on hits (-2.7 to 1.0) and 2.3 below on whole clauses (-4.2 to -0.3). This is not equal quality at half the cost.
 
 **Still weak at 20,000 characters:** Volume Restriction (70.6%, no change), No-Solicit Of Customers (71.4%, only 7 questions), Warranty Duration (80.0%, no change), Exclusivity (81.8%), IP Ownership Assignment (82.6%).
 
@@ -91,6 +91,29 @@ The previous version had no cache, so its two columns are alike. int8 and fp32 r
 | 16 | 27 req/s, p95 801 ms | 89 req/s, p95 222 ms | 101 req/s, p95 263 ms |
 
 Part of this gain is not search: the question endpoint used to parse every accessible contract twice per request. No answer model runs in these tests.
+
+**Searching a whole collection.** Everything above gives the retriever the right contract. People often ask across all of them: *"What does the contract with Antares Pharma say about governing law?"* Here the retriever gets every contract and one 20,000-character budget. 1,213 questions about 97 held-out contracts:
+
+| Contracts searched | Before, hybrid | Keyword only | Hybrid | Hybrid minus before (95% interval) | Hybrid, first word of the name only (before) |
+|---|---|---|---|---|---|
+| 1 | 95.4% | 93.7% | 95.4% | 0 | 95.9% (95.9%) |
+| 10 | 57.9% | 89.9% | **92.5%** | +34.6 (30.3 to 39.1) | 86.0% (62.7%) |
+| 25 | 38.9% | 88.7% | **90.9%** | +52.0 (47.2 to 56.6) | 84.3% (48.7%) |
+| 102 | 22.2% | 87.1% | **88.7%** | +66.5 (61.3 to 71.9) | 79.6% (30.4%) |
+| 510 (194 questions) | 16.5% | 85.1% | **87.1%** | +70.6 (63.9 to 77.8) | not run |
+
+- *What was wrong.* The budget was shared among all contracts with a matching word. With 102 contracts it was spread over 37 of them, and 2.6% of the text came from the right one.
+- *What changed.* Company names are read from each contract's opening when it is indexed. If the question names one, that contract gets 85% of the budget. The rest stays with the others, so comparisons still work. A company found in more than half of the contracts, such as your own, is ignored.
+- *A bug found on dev.* The first version counted "agreement" as a rare word, so some questions that named nobody focused on one contract. Fixed before the final held-out run. An earlier held-out run with that bug was started and discarded, and nothing was chosen from it.
+- *What did not improve.* Questions that name nobody ("which contracts have a non-compete?"). Over 102 contracts, 26.6% of the contracts holding the clause had it in the evidence, before and after.
+
+| Contracts searched | Before, hybrid p50 / p95 | Now, hybrid p50 / p95 | Index memory before / now |
+|---|---|---|---|
+| 10 | 9.5 / 12.1 ms | 8.3 / 10.5 ms | 6 / 4 MB |
+| 102 | 112 / 126 ms | 85 / 120 ms | 57 / 31 MB |
+| 510 | 6,972 / 8,171 ms | 418 / 613 ms | 307 / 161 MB |
+
+The cache held 256 contracts, so above that every question rebuilt every index. It now holds 1,000, and the same cliff waits there. Vectors take a further 170 MB at 510 contracts. The first question after a restart takes 4.7 s at 510. These are times inside the retriever: loading 510 contracts from the database for a request is not included.
 
 **End to end with a local model** (qwen2.5:7b through Ollama, hybrid search, 20,000-character budget, 100 seeded questions from the held-out contracts, Apple M4 Pro, no errors; `benchmarks/results/answers_hybrid.json`):
 

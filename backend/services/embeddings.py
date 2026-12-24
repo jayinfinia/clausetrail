@@ -8,7 +8,7 @@ from collections import OrderedDict
 from pathlib import Path
 
 MAX_TOKENS=256
-CACHE_DOCUMENTS=256
+CACHE_DOCUMENTS=1000
 
 class EmbeddingUnavailable(Exception):
     pass

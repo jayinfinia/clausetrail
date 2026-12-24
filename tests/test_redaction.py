@@ -1,5 +1,4 @@
 """Redaction stage: detection, file engines, scoring, local-model guard and app import. Fictional data only."""
-import io
 import os
 import shutil
 import tempfile

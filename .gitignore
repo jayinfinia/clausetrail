@@ -9,6 +9,10 @@ node_modules/
 dist/
 !frontend/dist/
 coverage/
+.coverage
+.coverage.*
+.ruff_cache/
+.mypy_cache/
 .local/
 uploads/
 *.log

@@ -9,7 +9,7 @@ if os.getenv('DATABASE_URL') and not os.environ['DATABASE_URL'].split('?')[0].en
 import unittest
 from fastapi.testclient import TestClient
 from backend.api.main import app
-from backend.db import Session, Base, engine, migrate, Record, Job
+from backend.db import Session, Base, engine, migrate, Record
 from backend.services.worker import process_one, sweep
 from backend.services.extraction import extract
 from backend.services.parsers import parse
@@ -160,7 +160,7 @@ class AppTests(unittest.TestCase):
 
     def test_ai_payload_excludes_restricted_content(self):
         from unittest.mock import patch
-        rid=self.processed(); self.processed(TEXT.replace('Acme','RestrictedMarker'),scope='legal');self.login('sam')
+        self.processed(); self.processed(TEXT.replace('Acme','RestrictedMarker'),scope='legal');self.login('sam')
         calls=[]
         def model(system,payload,schema):
             import json
@@ -189,7 +189,7 @@ class AppTests(unittest.TestCase):
             result=self.client.post('/api/questions',json={'question':'What redistribution is permitted?','mode':'ai'})
         self.assertEqual(result.status_code,409)
     def test_citation_revision_guard(self):
-        rid=self.processed();detail=self.client.get('/api/agreements/'+rid).json();self.approve(rid)
+        rid=self.processed();self.approve(rid)
         self.assertEqual(self.client.get(f'/api/agreements/{rid}/evidence/1?revision=0').status_code,409)
         self.assertEqual(self.client.get(f'/api/agreements/{rid}/evidence/review?revision=1').status_code,200)
     def test_selected_restricted_document_is_rejected(self):

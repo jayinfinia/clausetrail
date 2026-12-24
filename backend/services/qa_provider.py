@@ -165,7 +165,7 @@ def _ollama_chat(system,payload,schema):
         result=json.loads(envelope['message']['content'])
         if not isinstance(result,dict): raise ModelResponseError('Invalid model response')
         return result
-    except (httpx.HTTPError,KeyError,ValueError) as exc:
+    except (httpx.HTTPError,KeyError,ValueError):
         # Do not expose/log provider response bodies, prompts or source text.
         raise ModelUnavailable('Local AI request failed. Check the model service and retry.') from None
 

@@ -81,7 +81,7 @@ class Login(BaseModel):
 
 @app.get('/api/auth')
 def auth_state(request:Request):
-    identity=USERS.get(request.session.get('user'))
+    identity=USERS.get(request.session.get('user',''))
     return {'user':identity,'csrf':request.session.get('csrf'),'demo':True,'users':[{'id':u['id'],'name':u['name'],'role':u['role'],'groups':u['groups']} for u in USERS.values()]}
 
 @app.post('/api/auth/demo')
@@ -201,7 +201,7 @@ def redact_upload(data,name,rel_path,policy):
     try: detector=redaction_llm.detector()
     except redaction_llm.Unavailable: detector=None
     try: red,report,texts=redaction.redact_file(data,name,policy,detector)
-    except Exception as exc: raise ValueError(f'Redaction failed, file not imported: {exc}')
+    except Exception as exc: raise ValueError(f'Redaction failed, file not imported: {exc}') from None
     report.pop('by_source',None)
     return red,report,redaction.redact_path_segments(rel_path,texts,policy)
 
@@ -253,7 +253,7 @@ async def imports(request:Request,files:list[UploadFile]=File(...),scope:str=For
                 result=ingest(db,data,name,scope,identity['id'],rel,report)
                 if report: result['redaction']={'redactions':report['redactions'],'engine':report['engine']}
                 if not result.get('duplicate'):
-                    result['suggested']={k:db.get(Record,result['id']).labels.get(k) for k in ('rel','party','kind')}
+                    labels=require_record(db,result['id'],identity).labels; result['suggested']={k:labels.get(k) for k in ('rel','party','kind')}
                 results.append(result)
             except (ValueError,HTTPException) as exc:
                 results.append({'filename':name,'error':str(exc.detail if isinstance(exc,HTTPException) else exc)})
@@ -302,7 +302,7 @@ def review(rid:str,body:Review,request:Request):
             if decision.value is not None and str(decision.value).strip() and not block and not decision.note.strip():
                 raise HTTPException(422,'Every approved fact needs source evidence or a reviewer explanation')
             try: value=validate_value(field,decision.value) if decision.value is not None and str(decision.value).strip() else None
-            except ValueError as exc: raise HTTPException(422,str(exc))
+            except ValueError as exc: raise HTTPException(422,str(exc)) from None
             approved[field]={'value':value,'evidence':decision.evidence if block else None,'note':decision.note,'reviewer':identity['id'], 'source_agreement_id':source_record.id if source_record.id!=r.id else None}
         r.approved=approved; r.executed=body.executed; r.revision+=1; r.status='reviewed'
         assign_reference_id(db,r,identity)
@@ -339,7 +339,7 @@ def labels(rid:str,body:LabelChange,request:Request):
         if r.revision!=body.revision: raise HTTPException(409,'Record changed; reload before editing labels')
         old=dict(r.labels or {})
         try: new=fw.validate_labels(old,body.changes)
-        except (ValueError,TypeError) as exc: raise HTTPException(422,str(exc))
+        except (ValueError,TypeError) as exc: raise HTTPException(422,str(exc)) from None
         new['confirmed']=True; new['suggestedFrom']=[]
         changes=[{'field':k,'old':old.get(k),'new':new.get(k)} for k in sorted(set(old)|set(new)) if k not in ('confirmed','suggestedFrom') and old.get(k)!=new.get(k)]
         before=derived(r)['end_date']
@@ -365,7 +365,7 @@ def alert_preview(request:Request):
         settings=alert_settings(db)
         result=alerts.preview(exp,settings)
         notice={d['agreement_id']:d for d in due if d['kind']=='notice'}
-        today=date.today(); urgent=settings['urgent']
+        urgent=settings['urgent']
         result['items']=[{**e,'kind_label':derived(by_id[e['agreement_id']])['kind'],'notice_date':notice.get(e['agreement_id'],{}).get('date'),
                           'notice_days':notice.get(e['agreement_id'],{}).get('days'),'urgent_send':(date.fromisoformat(e['date'])-timedelta(days=urgent)).isoformat(),
                           'urgent_in':e['days']-urgent,'past_send':(date.fromisoformat(e['date'])+timedelta(days=1)).isoformat()} for e in exp if e['status'] not in alerts.INACTIVE]
@@ -381,7 +381,7 @@ def save_alert_settings(body:AlertSettings,request:Request):
     with Session() as db:
         old=alert_settings(db)
         try: new=alerts.validate(body.model_dump())
-        except ValueError as exc: raise HTTPException(422,str(exc))
+        except ValueError as exc: raise HTTPException(422,str(exc)) from None
         row=db.get(Setting,SETTINGS_KEY)
         if row: row.value=new
         else: db.add(Setting(key=SETTINGS_KEY,value=new))
@@ -486,9 +486,9 @@ def questions(body:Question,request:Request):
     try:
         result=ask(body.question,rows,mode=body.mode); outcome=result['status']
     except (qa_provider.ModelUnavailable,embeddings.EmbeddingUnavailable) as exc:
-        raise HTTPException(503,str(exc))
+        raise HTTPException(503,str(exc)) from None
     except qa_provider.ModelResponseError as exc:
-        raise HTTPException(502,str(exc))
+        raise HTTPException(502,str(exc)) from None
     finally:
         metrics.record('questions',time.perf_counter()-started,outcome)
     with Session() as db:
@@ -504,7 +504,7 @@ async def sheet_upload(request:Request,file:UploadFile=File(...),scope:str=Form(
     if scope not in identity['groups']: raise HTTPException(403,'Scope not allowed')
     data=await bounded(file)
     try: headers,rows=spreadsheet_rows(data,Path(file.filename or '').suffix.lower())
-    except Exception: raise HTTPException(422,'Unreadable spreadsheet; use CSV or XLSX with unique headers')
+    except Exception: raise HTTPException(422,'Unreadable spreadsheet; use CSV or XLSX with unique headers') from None
     with Session() as db:
         b=Batch(actor=identity['id'],scope=scope,filename=Path(file.filename or 'tracker').name,rows=rows)
         db.add(b); db.commit(); return {'id':b.id,'headers':headers,'rows':rows[:30],'total':len(rows)}

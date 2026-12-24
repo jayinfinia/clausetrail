@@ -70,7 +70,7 @@ def main():
     for name in CONFIGS:
         with tempfile.TemporaryDirectory() as data:
             env = {**os.environ, 'DATA_DIR': data, 'EMBEDDING_MODEL_DIR': args.models if name.startswith('hybrid') else '', 'EMBEDDING_VARIANT': name.split('_')[-1] if name.startswith('hybrid') else 'int8'}
-            done = subprocess.run([sys.executable, '-m', 'benchmarks.latency', '--cuad', args.cuad, '--models', args.models, '--trials', str(args.trials), '--child', name], env=env, capture_output=True, text=True)
+            done = subprocess.run([sys.executable, '-m', 'benchmarks.latency', '--cuad', args.cuad, '--models', args.models, '--trials', str(args.trials), '--child', name], env=env, capture_output=True, text=True, check=False)
             if done.returncode: sys.exit(done.stderr)
             rows.append(json.loads(done.stdout.strip().splitlines()[-1])); print(rows[-1], flush=True)
     base = rows[0]

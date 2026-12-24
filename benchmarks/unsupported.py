@@ -2,6 +2,7 @@
 
     python -m benchmarks.unsupported --cuad .local/cuad/data --split dev
     python -m benchmarks.unsupported --cuad .local/cuad/data --split test
+    python -m benchmarks.unsupported --cuad .local/cuad/data --split test --model-claims answers_hybrid.jsonl
 
 Each case takes a lawyer-annotated clause, builds a claim from it, corrupts the claim or its quote in one known way
 and sends it through the real ask() pipeline. A stand-in replaces the model: it drafts exactly that claim, and its
@@ -9,8 +10,12 @@ support check approves everything. So a case counts as caught only when a determ
 that slips through would reach the model's support check in the product. Off-topic claims have no deterministic check:
 "off question" is a verdict of the model. The only deterministic question check is for a party no contract mentions.
 
+--model-claims asks instead how many claims that a real model wrote, and that passed every check including the model's
+own in benchmarks/answers.py, the newer checks would now stop. Those claims are ungraded, so a stop is not always wrong.
+
 "before" is the checks at commit e6938db (benchmarks/frozen/checks_e6938db.py), "after" is the current code."""
 import argparse
+import json
 import os
 import random
 import re
@@ -305,10 +310,29 @@ def rate(rows, kind, version, trials=2000):
             'ci95': [round(float(x), 1) for x in np.percentile(100 * boot[:, 0] / boot[:, 1], [2.5, 97.5])], 'contracts': len(values), 'stopped_by': {k: n for k, n in by.items() if n}}
 
 
+def model_claims(cuad, log):
+    """The log keeps each answer's quotes, not its passages, so amounts are compared with the quotes alone. That can
+    only add stops compared with the product."""
+    from backend.services.grounded_qa import unknown_name
+    from backend.services.quotes import check_literals, replaced_amount
+    contracts = {qa['id']: c for c in load(cuad, 'test') for qa in c['qas']}; stops = []; total = 0
+    with open(log, encoding='utf-8') as f: answers = [json.loads(line) for line in f]
+    for a in answers:
+        if a['status'] not in ('answered', 'partial', 'conflicting_evidence'): continue
+        quotes = a['quotes'].replace(' || ', ' '); record = record_for(contracts[a['id']])
+        for claim in a['answer'].split('\n\n'):
+            total += 1; why = [name for name, hit in (('number_not_in_quotes', check_literals(claim, quotes + ' ' + record.filename)[0]), ('replaced_amount', replaced_amount(claim, quotes)), ('name_not_in_document', unknown_name(claim, [record]))) if hit]
+            if why: stops.append({'id': a['id'], 'stopped_by': why}); print(why, '|', claim, '|', quotes[:600])
+    write('unsupported_model_claims', {'stage': 'newer deterministic checks on claims a real model wrote', 'dataset': 'claims shown in the 100-question run (answers_hybrid.json)', 'claims': total, 'stopped': len(stops), 'stops': stops,
+          'note': 'All of these claims passed the earlier checks and the support check of the model. Nobody has graded them, so a stop may be right or wrong.'})
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--cuad', required=True); ap.add_argument('--split', choices=['dev', 'test'], required=True); ap.add_argument('--workers', type=int, default=4)
-    ap.add_argument('--versions', nargs='+', default=['before', 'after'], choices=['before', 'after']); args = ap.parse_args(argv); rows, lengths = [], []
+    ap.add_argument('--versions', nargs='+', default=['before', 'after'], choices=['before', 'after']); ap.add_argument('--model-claims')
+    args = ap.parse_args(argv); rows, lengths = [], []
+    if args.model_claims: return model_claims(args.cuad, args.model_claims)
     with ProcessPoolExecutor(args.workers) as pool:
         for a, b in pool.map(run, [(args.cuad, args.split, i, args.workers, args.versions) for i in range(args.workers)]): rows += a; lengths += b
     present = {r[1] for r in rows}; table = lambda kinds: {k: {v: rate(rows, k, v) for v in args.versions} for k in kinds if k in present}

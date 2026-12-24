@@ -44,10 +44,12 @@ Held-out contracts, 20,000-character budget for the whole collection. The questi
 | S2 | With only the first word of the name, in lower case: 30.4% to 79.6% (+49.2, interval 43.2 to 54.5) | VERIFIED | `collection_test_short.json` | same |
 | S3 | With 510 contracts searched: 16.5% to 87.1% (+70.6, interval 63.9 to 77.8) on 194 questions. 408 of the 510 are dev contracts, searched but never asked about | VERIFIED | `collection_test_510.json` | same |
 | S4 | With 510 contracts, p95 retrieval time per question fell from 8.2 s to 0.6 s, and index memory from 307 to 161 MB | VERIFIED, 40 questions per system | `collection_latency.json` | `CACHE_DOCUMENTS`, `DocumentIndex` |
+| S5 | "Check each agreement" shows the annotated clause for 55.9% of the contracts that have it, over 102 held-out contracts and questions that name nobody. Normal search shows it for 26.6% (+29.3, interval 26.0 to 32.7) | VERIFIED. **Not the same budget:** about 172,000 characters for a person to read, against 20,000 for a model | `survey_test.json` | `survey()` in `backend/services/retrieval.py`, `SurveyTests` |
 
 - **The slow and weak starting point was ours.** Every earlier number searched one contract at a time, so this failure had not been noticed. The 8.2 s came from a 256-document cache limit added on 2026-12-23. Never quote S1 to S4 without saying that the question names the party.
 - **It is still worse than choosing the contract first.** The same questions reach 95.4% when only the right contract is searched, against 88.7% for 102.
-- **Questions that name nobody did not improve.** "Which contracts say this?" over 102 contracts finds the clause in 26.6% of the contracts that have it, before and after. 20,000 characters cannot hold them all.
+- **Normal search did not improve for questions that name nobody** (26.6% before and after). 20,000 characters cannot hold a useful passage from each of 102 contracts, so S5 is a separate mode without a model.
+- **S5 still misses 44%, and its order is weak.** The first half of the list holds 69.4% of the contracts with the clause, where a random order would hold 50%. It cannot tell anyone that a contract lacks a clause.
 
 ## Results that must be told with the good ones
 

@@ -35,7 +35,8 @@ Evaluated on the official test split of [CUAD](https://www.atticusprojectai.org/
 | Stage | Result |
 |---|---|
 | Retrieval, 20,000-character budget: the annotated clause reaches the model | **94.9%** of 1,244 questions with hybrid search, 92.9% with keyword search only (previous version 90.2%, first passages 63.7%, random passages 61.8%) |
-| Retrieval across 102 contracts at once, 20,000-character budget, question names a party | **88.7%** hybrid, 87.1% keyword only (previous version 22.2%). Questions that name nobody did not improve |
+| Retrieval across 102 contracts at once, 20,000-character budget, question names a party | **88.7%** hybrid, 87.1% keyword only (previous version 22.2%). Questions that name nobody: 26.6% |
+| "Check each agreement" over 102 contracts, for questions that name nobody | Shows the clause for **55.9%** of the contracts that have it, with about 172,000 characters for a person to read. No model |
 | Retrieval, 3,157-character budget | **75.9%** hybrid, 71.2% keyword only (previous version 58.2%) |
 | Speed, hybrid against the previous version | Repeat-question p95 8.7 ms against 24.2 ms. First question on a document 25.8 ms against 23.0 ms |
 | Load, 16 clients, evidence search | 101 requests per second against 27, p95 263 ms against 801 ms |
@@ -54,7 +55,7 @@ Evaluated on the official test split of [CUAD](https://www.atticusprojectai.org/
 - **Import** PDF (text and scanned, via OCR), DOCX, XLSX, CSV and TXT by drag and drop or whole folders, with bounded parsers, a durable job queue, retries and cleanup. Documents are split into paragraph and clause blocks so citations point at a passage, not a page (`Page 2, paragraph 3`; `Paragraph 7 (under "Term")`; `Table 1, row 2`). Running headers, footers and page numbers are dropped from PDFs, wrapped and hyphenated lines are re-joined, Word list numbers and accepted tracked changes are kept, and low OCR confidence, tilted scans, tracked changes and non-UTF-8 text are shown as import warnings on the agreement. Agreement trackers (a header row with columns such as Counterparty, Expiration, Owner) are not imported as agreements; they belong in tracker reconciliation. Password-protected files, `.doc`, `.rtf`, `.pages` and other unsupported formats are rejected with a message saying what to do.
 - **Review queue** with evidence selection, reviewer notes, revisions and explicit execution confirmation.
 - **Deadlines**: expiration, notice, confidentiality-end and return dates; reviewed amendments update their parent agreement.
-- **Ask agreements**: cited answers with claim-level source buttons and an evidence inspector, or evidence-only search without a model. Count and date questions ("what expires next quarter?") use the reviewed register.
+- **Ask agreements**: cited answers with claim-level source buttons and an evidence inspector, or evidence-only search without a model. **Check each agreement** lists the closest passages of every agreement, for questions such as "which contracts have a non-compete?". Count and date questions ("what expires next quarter?") use the reviewed register.
 - **Expiration alerts**: weekly summary, urgent and past-due previews to configurable roles and owners (previews only; nothing is sent).
 - **Spreadsheet reconciliation**: map tracker columns, preview conflicts, import matched rows as proposals and roll back safely.
 - **Labeling taxonomy** (relationship types, owners, components, ID prefix) in [`config/taxonomy.json`](config/taxonomy.json), so it can be adapted to any organization. Folder paths such as `Suppliers/<counterparty>/file.pdf` produce suggested labels.
@@ -156,7 +157,7 @@ python scripts/start.py
 
 ```sh
 pip install -r requirements-dev.txt
-python -m unittest discover -s tests -v       # 250 tests
+python -m unittest discover -s tests -v       # 254 tests
 npm ci --prefix frontend && npm run build --prefix frontend
 python -m scripts.smoke http://localhost:8000  # live HTTP flow against a running demo
 ```

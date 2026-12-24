@@ -1,0 +1,181 @@
+{
+ "stage": "every contract, no name in the question",
+ "dataset": "CUAD v1 test split",
+ "contracts_searched": 102,
+ "groups_of_contracts": 1,
+ "questions": 41,
+ "contract_question_pairs_with_the_clause": 1244,
+ "seed": 20261113,
+ "systems": [
+  {
+   "system": "one_budget",
+   "hit": 26.6,
+   "whole_clause": 23.3,
+   "mean_chars_for_all_contracts": 20000,
+   "p50_ms": 75.8,
+   "p95_ms": 112.3,
+   "contracts_with_clause_in_first_half_of_list_percent": null
+  },
+  {
+   "system": "each_hybrid_1",
+   "hit": 39.5,
+   "whole_clause": 34.8,
+   "mean_chars_for_all_contracts": 64537,
+   "p50_ms": 54.9,
+   "p95_ms": 84.4,
+   "contracts_with_clause_in_first_half_of_list_percent": 69.4
+  },
+  {
+   "system": "each_hybrid_3",
+   "hit": 55.9,
+   "whole_clause": 51.7,
+   "mean_chars_for_all_contracts": 172346,
+   "p50_ms": 64.4,
+   "p95_ms": 89.1,
+   "contracts_with_clause_in_first_half_of_list_percent": 69.4
+  },
+  {
+   "system": "each_hybrid_5",
+   "hit": 62.3,
+   "whole_clause": 58.0,
+   "mean_chars_for_all_contracts": 273860,
+   "p50_ms": 60.6,
+   "p95_ms": 99.2,
+   "contracts_with_clause_in_first_half_of_list_percent": 69.4
+  },
+  {
+   "system": "each_keyword_3",
+   "hit": 51.4,
+   "whole_clause": 48.0,
+   "mean_chars_for_all_contracts": 174844,
+   "p50_ms": 35.9,
+   "p95_ms": 54.6,
+   "contracts_with_clause_in_first_half_of_list_percent": 69.1
+  },
+  {
+   "system": "openings",
+   "hit": 24.3,
+   "whole_clause": 23.0,
+   "mean_chars_for_all_contracts": 170251,
+   "p50_ms": null,
+   "p95_ms": null,
+   "contracts_with_clause_in_first_half_of_list_percent": null
+  }
+ ],
+ "paired_differences": [
+  {
+   "a": [
+    "each_hybrid_3",
+    0
+   ],
+   "b": [
+    "one_budget",
+    0
+   ],
+   "metric": "hit",
+   "points": 29.3,
+   "ci95": [
+    26.0,
+    32.7
+   ]
+  },
+  {
+   "a": [
+    "each_hybrid_3",
+    0
+   ],
+   "b": [
+    "one_budget",
+    0
+   ],
+   "metric": "whole_clause",
+   "points": 28.4,
+   "ci95": [
+    25.1,
+    31.5
+   ]
+  },
+  {
+   "a": [
+    "each_hybrid_3",
+    0
+   ],
+   "b": [
+    "each_keyword_3",
+    0
+   ],
+   "metric": "hit",
+   "points": 4.5,
+   "ci95": [
+    2.4,
+    6.6
+   ]
+  },
+  {
+   "a": [
+    "each_hybrid_3",
+    0
+   ],
+   "b": [
+    "each_keyword_3",
+    0
+   ],
+   "metric": "whole_clause",
+   "points": 3.7,
+   "ci95": [
+    1.6,
+    5.8
+   ]
+  },
+  {
+   "a": [
+    "each_hybrid_3",
+    0
+   ],
+   "b": [
+    "openings",
+    0
+   ],
+   "metric": "hit",
+   "points": 31.7,
+   "ci95": [
+    27.6,
+    35.2
+   ]
+  },
+  {
+   "a": [
+    "each_hybrid_3",
+    0
+   ],
+   "b": [
+    "openings",
+    0
+   ],
+   "metric": "whole_clause",
+   "points": 28.7,
+   "ci95": [
+    24.8,
+    32.1
+   ]
+  }
+ ],
+ "environment": {
+  "command": "python -m benchmarks.survey --cuad .local/cuad/data --models .local/models/all-MiniLM-L6-v2 --split test",
+  "commit": "91b26eb0ce28c84ce0ee5eb06f9ceee757c46edc",
+  "uncommitted_changes": false,
+  "measured_at": "2026-12-24T02:54:26+00:00",
+  "python": "3.13.18",
+  "os": "Linux-6.18.44-fc-v5705-x86_64-with-glibc2.39",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+  "cpu_count": 4,
+  "packages": {
+   "numpy": "2.5.5",
+   "onnxruntime": "1.32.0",
+   "tokenizers": "0.23.3",
+   "fastapi": "0.162.0",
+   "uvicorn": "0.54.0",
+   "sqlalchemy": "2.1.6"
+  }
+ }
+}

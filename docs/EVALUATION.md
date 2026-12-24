@@ -105,7 +105,7 @@ Part of this gain is not search: the question endpoint used to parse every acces
 - *What was wrong.* The budget was shared among all contracts with a matching word. With 102 contracts it was spread over 37 of them, and 2.6% of the text came from the right one.
 - *What changed.* Company names are read from each contract's opening when it is indexed. If the question names one, that contract gets 85% of the budget. The rest stays with the others, so comparisons still work. A company found in more than half of the contracts, such as your own, is ignored.
 - *A bug found on dev.* The first version counted "agreement" as a rare word, so some questions that named nobody focused on one contract. Fixed before the final held-out run. An earlier held-out run with that bug was started and discarded, and nothing was chosen from it.
-- *What did not improve.* Questions that name nobody ("which contracts have a non-compete?"). Over 102 contracts, 26.6% of the contracts holding the clause had it in the evidence, before and after.
+- *What did not improve.* Questions that name nobody ("which contracts have a non-compete?"). Over 102 contracts, 26.6% of the contracts holding the clause had it in the evidence, before and after. See the next part.
 
 | Contracts searched | Before, hybrid p50 / p95 | Now, hybrid p50 / p95 | Index memory before / now |
 |---|---|---|---|
@@ -114,6 +114,19 @@ Part of this gain is not search: the question endpoint used to parse every acces
 | 510 | 6,972 / 8,171 ms | 418 / 613 ms | 307 / 161 MB |
 
 The cache held 256 contracts, so above that every question rebuilt every index. It now holds 1,000, and the same cliff waits there. Vectors take a further 170 MB at 510 contracts. The first question after a restart takes 4.7 s at 510. These are times inside the retriever: loading 510 contracts from the database for a request is not included.
+
+**Checking each contract.** For questions that name nobody, one budget is the wrong tool. On dev, even one 600-character window per contract, best contracts first, reached only 29% within 20,000 characters. The "Check each agreement" mode gives every contract its own three closest passages for a person to read, and calls no model. 41 questions over the 102 held-out contracts:
+
+| What is shown | Contracts with the clause where it is shown | Whole clause | Text for all 102 contracts | p95 |
+|---|---|---|---|---|
+| Normal search, one 20,000-character budget | 26.6% | 23.3% | 20,000 characters | 112 ms |
+| 1 passage per contract, hybrid | 39.5% | 34.8% | 65,000 | 84 ms |
+| **3 passages per contract, hybrid (shipped)** | **55.9%** | 51.7% | 172,000 | 89 ms |
+| 5 passages per contract, hybrid | 62.3% | 58.0% | 274,000 | 99 ms |
+| 3 passages per contract, keyword only | 51.4% | 48.0% | 175,000 | 55 ms |
+| Start of each contract, as much text as the shipped mode | 24.3% | 23.0% | 170,000 | |
+
+These rows do not share a budget, so the gain over normal search (+29.3 points, 26.0 to 32.7) is mostly the price of more text. The fair comparison is the last row, the same amount of text without ranking: +31.7 points (27.6 to 35.2). The order of the list is weak: its first half holds 69.4% of the contracts with the clause. Three passages were chosen on dev as a compromise between finding more and reading less.
 
 **End to end with a local model** (qwen2.5:7b through Ollama, hybrid search, 20,000-character budget, 100 seeded questions from the held-out contracts, Apple M4 Pro, no errors; `benchmarks/results/answers_hybrid.json`):
 

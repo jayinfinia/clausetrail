@@ -17,8 +17,8 @@ from functools import lru_cache
 GLYPHS = str.maketrans({c: "'" for c in '‘’‚‛′ʼ'} | {c: '"' for c in '“”„‟″'}
                        | {c: '-' for c in '‐‑‒–—―−﹘﹣－'})
 # Invisible characters dropped from both sides (zero-width spaces/joiners, word joiner, byte-order mark).
-INVISIBLE = set('​‌‍⁠﻿')
-SOFT_HYPHEN = '­'
+INVISIBLE = set('\u200b\u200c\u200d\u2060\ufeff')
+SOFT_HYPHEN = '\u00ad'
 # A word broken across a line: a hyphen followed by a line break or other whitespace, or a soft hyphen.
 BREAK = r'(?:-\s+|­\s*)?'
 # "...", ". . .", "…" and the bracketed forms; only used when the quote does not match as written.
@@ -67,6 +67,7 @@ def _token(token):
     return ''.join(out)
 
 
+@lru_cache(maxsize=256)
 def _segment(text):
     clean = ''.join(ch for ch in text if ch not in INVISIBLE and ch != SOFT_HYPHEN).translate(GLYPHS)
     return r'\s+'.join(_token(t) for t in clean.split())
@@ -199,27 +200,117 @@ def computed_dates(evidence):
     return {_add(d, n, unit).isoformat() for d in starts for n, unit in durations(evidence)}
 
 
+# A number in a claim is compared together with what it counts: "30 days" is not supported by "30 months", nor
+# "$5,000" by "$5,000,000". Kinds: money, percent, day (weeks count as 7), month (years count as 12), and plain.
+_NUM = r'\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?'
+_WORDS = r'(?:%s)(?:[\s-]+(?:%s))?|(?:%s)' % ('|'.join(TENS), '|'.join(UNITS[1:10]), '|'.join(UNITS))
+_VALUE = r'(?:(?P<num>%s)|(?P<word>%s)(?:\s+hundred(?P<hundred>(?:\s+(?:and\s+)?(?:%s))?))?(?:\s*\(\s*(?P<paren>%s)\s*(?P<parenpct>%%)?\s*\))?)' % (_NUM, _WORDS, _WORDS, _NUM)
+QUANTITY = re.compile(r'(?<![\w.,/-])(?P<currency>(?:US|C|A|CDN)?[$€£]\s*|\b(?:USD|EUR|GBP|CAD|RMB)\s*)?' + _VALUE
+                      + r'(?![\d/]|[.,]\d|-\d)(?:[\s-]*(?P<scale>hundred|thousand|million|billion)\b)?'
+                      + r"(?:\s*(?P<percent>%|percent\b|per\s+cent\b)|[\s-]+(?P<dollars>(?:U\.?S\.?\s+)?dollars\b|euros?\b|pounds\s+sterling\b)"
+                      + r"|[\s-]+(?:(?:consecutive|calendar|business|working|full|additional|successive)[\s-]+)*(?P<unit>day|week|month|year)s?\b)?", re.I)
+SCALE = {'hundred': 100, 'thousand': 1000, 'million': 10**6, 'billion': 10**9}
+ANNIVERSARY = re.compile(r'\b(first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth)(?:\s*\(\s*\d+\s*(?:st|nd|rd|th)\s*\))?\s+(?:annual\s+)?anniversary', re.I)
+ORDINALS = 'zeroth first second third fourth fifth sixth seventh eighth ninth tenth'.split()
+
+
+def quantities(text):
+    """[(kind, value, literal, span, written as a digit)] for each number in the text that is not part of a longer token."""
+    found = []
+    for m in QUANTITY.finditer(text):
+        raw = m['paren'] or m['num']
+        if raw:
+            value = float(raw.replace(',', ''))
+        else:
+            spelled = lambda part: float(sum(TENS.get(w) or UNITS.index(w) for w in re.split(r'[\s-]+', part.lower().strip()) if w and w != 'and'))
+            value = spelled(m['word']) if m['hundred'] is None else 100 * spelled(m['word']) + spelled(m['hundred'])
+        value *= SCALE.get((m['scale'] or '').lower(), 1)
+        unit = (m['unit'] or '').lower()
+        kind = 'percent' if m['percent'] or m['parenpct'] else 'money' if m['currency'] or m['dollars'] else 'day' if unit in ('day', 'week') else 'month' if unit else 'plain'
+        value *= {'week': 7, 'year': 12}.get(unit, 1)
+        found.append((kind, value, m.group().strip(), m.span(), bool(m['num'])))
+    return found
+
+
+PARTIAL_DATE = (re.compile(r'\b' + _MONTH + r'\s+(\d{1,2})(?:st|nd|rd|th)?\b', re.I), re.compile(r'\b(\d{1,2})(?:st|nd|rd|th)?(?:\s+day)?(?:\s+of)?\s+' + _MONTH + r'\b', re.I))
+NUMERIC_DATE = re.compile(r'\b(\d{1,2})[./-](\d{1,2})[./-](\d{2}|\d{4})\b')
+
+
+def _mask(text, spans):
+    for a, b in spans:
+        text = text[:a] + ' ' * (b - a) + text[b:]
+    return text
+
+
+def _date_in_pieces(iso, evidence, spans):
+    """Is the date written in a form dates() leaves alone: day and month apart from the year ("January 1 through
+    March 31, 2026"), or digits whose order is ambiguous (03/04/27)? Full dates in the evidence count only as
+    themselves, so "March 2, 2026" does not support "April 2, 2026"."""
+    y, m, d = map(int, iso.split('-')); rest = _mask(evidence, spans)
+    if re.search(r'\b%d\b' % y, evidence):
+        for pattern, month_first in zip(PARTIAL_DATE, (True, False)):
+            for found in pattern.finditer(rest):
+                name, day = found.groups() if month_first else found.groups()[::-1]
+                if (MONTHS[name.lower()], int(day)) == (m, d):
+                    return True
+    return any({int(a), int(b)} == {m, d} and int(c) in (y, y % 100) for a, b, c in NUMERIC_DATE.findall(rest))
+
+
 def check_literals(claim, evidence):
     """(missing, computed): numbers and dates written in the claim that the evidence does not state, and the
     claim's dates that are only a simple computation from a period and a start date in the evidence.
 
-    A date matches the same calendar date written in another unambiguous form ("March 2, 2026" and 2026-03-02),
-    or, as before, when all of its digit groups appear in the evidence. A number matches the same digits or the
-    same number written as a word ("eighteen months")."""
-    evidence_numbers = numbers(evidence) | _word_numbers(evidence)
-    evidence_dates = {iso for _, iso, _ in dates(evidence)}
+    A date matches the same calendar date in another form ("March 2, 2026" and 2026-03-02). A number matches the
+    same value of the same kind, in digits or words, with weeks as days and years as months. If the evidence states
+    the value without saying what it counts ("30 to 60 days", a table cell), that is accepted too: the check rejects
+    only what the evidence cannot mean. Numbers written as words are checked when they carry a unit; "one" is not,
+    because "a year" and "annual" say the same."""
+    full = dates(evidence); evidence_dates = {iso for _, iso, _ in full}
     missing, computed, spans, derivable = [], [], [], None
     for literal, iso, span in dates(claim):
         if any(a < span[1] and span[0] < b for a, b in spans):
             continue
         spans.append(span)
-        if iso in evidence_dates or numbers(literal) <= evidence_numbers:
+        if iso in evidence_dates or _date_in_pieces(iso, evidence, [s for *_, s in full]):
             continue
         derivable = computed_dates(evidence) if derivable is None else derivable
         (computed if iso in derivable else missing).append(literal)
-    masked = ''.join(' ' if any(a <= i < b for a, b in spans) else ch for i, ch in enumerate(claim))
-    missing += sorted(n for n in numbers(masked) if n not in evidence_numbers)
+    masked = _mask(claim, spans); stated = quantities(evidence); known = {(k, v) for k, v, *_ in stated}
+    known |= {('month', 12.0 * ORDINALS.index(m.group(1).lower())) for m in ANNIVERSARY.finditer(evidence)}
+    plain = {v for k, v in known if k == 'plain'}
+    plain |= {float(n) for token in numbers(evidence) if re.fullmatch(r'\d{1,3}-\d{1,3}', token) for n in token.split('-')}  # "30-60 days"
+    anything = {v for _, v in known} | {float(n) for n in _word_numbers(evidence)}; tokens = numbers(evidence); covered = []
+    for kind, value, literal, span, digits in quantities(masked):
+        covered.append(span)
+        if not digits and (kind == 'plain' or value in (1, 12) and re.match(r'one\b', literal, re.I)):
+            continue
+        written = {'month': (value, value / 12), 'day': (value, value / 7)}.get(kind, (value,))
+        if (kind, value) in known or any(v in plain for v in written):
+            continue
+        if kind == 'plain' and (value in anything or literal in tokens or any(k == 'month' and v == value * 12 or k == 'day' and v == value * 7 for k, v in known)):
+            continue
+        missing.append(literal)
+    missing += sorted(n for n in numbers(_mask(masked, covered)) if n not in tokens)
     return missing, computed
+
+
+def replaced_amount(claim, quotes):
+    """An amount the claim states in place of a different one in its own quotes, or None.
+
+    "60 days" next to a quote that says "30 days" is a contradiction even if some other passage says "60 days". It
+    counts only when the claim leaves out the quoted amount, so a claim that states both, or a quote that stops
+    before the amount, is not affected. Days, weeks, months and years are one group. Dates are left to
+    check_literals, because an end date is often cited next to its start date."""
+    group = lambda kind: 'period' if kind in ('day', 'month') else kind
+    strip = lambda text: quantities(_mask(text, [s for *_, s in dates(text)]))
+    stated = strip(claim); claimed = {(k, v) for k, v, *_ in stated}; quoted = {(k, v) for k, v, *_ in strip(quotes)}
+    said = [(k, v, literal) for k, v, literal, _, digits in stated if k != 'plain' and (digits or not literal.lower().startswith('one'))]
+    for kind, value, literal in said:
+        if (kind, value) in quoted or ('plain', value) in quoted or kind == 'month' and ('plain', value / 12) in quoted:
+            continue
+        if any(group(k) == group(kind) and (k, v) not in claimed for k, v in quoted):
+            return literal
+    return None
 
 
 def unsupported_literals(claim, evidence):

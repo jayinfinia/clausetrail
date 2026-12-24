@@ -11,11 +11,9 @@ parser -> this tagger. Claude never receives an unredacted real document:
 Everything Claude returns is a proposal for a reviewer. A value is only kept when the
 quote Claude cites actually appears in the cited passage.
 """
-import json
 import os
 import re
 
-import httpx
 
 from backend.config import FIELDS
 from backend.domain import framework as fw

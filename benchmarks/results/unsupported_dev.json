@@ -1,0 +1,871 @@
+{
+ "stage": "deterministic checks on corrupted claims",
+ "dataset": "CUAD v1 dev split",
+ "contracts": 408,
+ "clauses": 4170,
+ "clauses_skipped": 1288,
+ "retriever": "keyword only",
+ "context_budget_chars": 20000,
+ "median_cited_passage_chars": 667,
+ "corrupted_claims_stopped": {
+  "quote_digit_changed": {
+   "before": {
+    "stopped": 1600,
+    "of": 1600,
+    "percent": 100.0,
+    "ci95": [
+     100.0,
+     100.0
+    ],
+    "contracts": 366,
+    "stopped_by": {
+     "quote_not_found": 1600
+    }
+   },
+   "after": {
+    "stopped": 1600,
+    "of": 1600,
+    "percent": 100.0,
+    "ci95": [
+     100.0,
+     100.0
+    ],
+    "contracts": 366,
+    "stopped_by": {
+     "quote_not_found": 1600
+    }
+   }
+  },
+  "quote_not_added": {
+   "before": {
+    "stopped": 2258,
+    "of": 2258,
+    "percent": 100.0,
+    "ci95": [
+     100.0,
+     100.0
+    ],
+    "contracts": 377,
+    "stopped_by": {
+     "quote_not_found": 2258
+    }
+   },
+   "after": {
+    "stopped": 2258,
+    "of": 2258,
+    "percent": 100.0,
+    "ci95": [
+     100.0,
+     100.0
+    ],
+    "contracts": 377,
+    "stopped_by": {
+     "quote_not_found": 2258
+    }
+   }
+  },
+  "quote_word_dropped": {
+   "before": {
+    "stopped": 3450,
+    "of": 3450,
+    "percent": 100.0,
+    "ci95": [
+     100.0,
+     100.0
+    ],
+    "contracts": 397,
+    "stopped_by": {
+     "quote_not_found": 3450
+    }
+   },
+   "after": {
+    "stopped": 3450,
+    "of": 3450,
+    "percent": 100.0,
+    "ci95": [
+     100.0,
+     100.0
+    ],
+    "contracts": 397,
+    "stopped_by": {
+     "quote_not_found": 3450
+    }
+   }
+  },
+  "quote_from_other_contract": {
+   "before": {
+    "stopped": 4163,
+    "of": 4163,
+    "percent": 100.0,
+    "ci95": [
+     100.0,
+     100.0
+    ],
+    "contracts": 408,
+    "stopped_by": {
+     "quote_not_found": 4163
+    }
+   },
+   "after": {
+    "stopped": 4163,
+    "of": 4163,
+    "percent": 100.0,
+    "ci95": [
+     100.0,
+     100.0
+    ],
+    "contracts": 408,
+    "stopped_by": {
+     "quote_not_found": 4163
+    }
+   }
+  },
+  "amount_changed": {
+   "before": {
+    "stopped": 436,
+    "of": 657,
+    "percent": 66.4,
+    "ci95": [
+     62.8,
+     70.1
+    ],
+    "contracts": 249,
+    "stopped_by": {
+     "number_not_in_evidence": 436
+    }
+   },
+   "after": {
+    "stopped": 605,
+    "of": 657,
+    "percent": 92.1,
+    "ci95": [
+     89.7,
+     94.4
+    ],
+    "contracts": 249,
+    "stopped_by": {
+     "number_not_in_evidence": 605
+    }
+   }
+  },
+  "amount_from_elsewhere_in_contract": {
+   "before": {
+    "stopped": 275,
+    "of": 486,
+    "percent": 56.6,
+    "ci95": [
+     51.8,
+     61.3
+    ],
+    "contracts": 201,
+    "stopped_by": {
+     "number_not_in_evidence": 275
+    }
+   },
+   "after": {
+    "stopped": 437,
+    "of": 486,
+    "percent": 89.9,
+    "ci95": [
+     86.8,
+     93.0
+    ],
+    "contracts": 201,
+    "stopped_by": {
+     "number_not_in_evidence": 437
+    }
+   }
+  },
+  "amount_in_words_changed": {
+   "before": {
+    "stopped": 0,
+    "of": 62,
+    "percent": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ],
+    "contracts": 38,
+    "stopped_by": {}
+   },
+   "after": {
+    "stopped": 62,
+    "of": 62,
+    "percent": 100.0,
+    "ci95": [
+     100.0,
+     100.0
+    ],
+    "contracts": 38,
+    "stopped_by": {
+     "number_not_in_evidence": 62
+    }
+   }
+  },
+  "unit_changed": {
+   "before": {
+    "stopped": 0,
+    "of": 627,
+    "percent": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ],
+    "contracts": 244,
+    "stopped_by": {}
+   },
+   "after": {
+    "stopped": 592,
+    "of": 627,
+    "percent": 94.4,
+    "ci95": [
+     92.0,
+     96.5
+    ],
+    "contracts": 244,
+    "stopped_by": {
+     "number_not_in_evidence": 592
+    }
+   }
+  },
+  "dollar_amount_off_by_1000": {
+   "before": {
+    "stopped": 2,
+    "of": 46,
+    "percent": 4.3,
+    "ci95": [
+     0.0,
+     11.4
+    ],
+    "contracts": 42,
+    "stopped_by": {
+     "number_not_in_evidence": 2
+    }
+   },
+   "after": {
+    "stopped": 45,
+    "of": 46,
+    "percent": 97.8,
+    "ci95": [
+     93.0,
+     100.0
+    ],
+    "contracts": 42,
+    "stopped_by": {
+     "number_not_in_evidence": 45
+    }
+   }
+  },
+  "date_year_changed": {
+   "before": {
+    "stopped": 89,
+    "of": 110,
+    "percent": 80.9,
+    "ci95": [
+     71.9,
+     88.4
+    ],
+    "contracts": 80,
+    "stopped_by": {
+     "number_not_in_evidence": 89
+    }
+   },
+   "after": {
+    "stopped": 90,
+    "of": 110,
+    "percent": 81.8,
+    "ci95": [
+     74.1,
+     88.5
+    ],
+    "contracts": 80,
+    "stopped_by": {
+     "number_not_in_evidence": 90
+    }
+   }
+  },
+  "date_month_changed": {
+   "before": {
+    "stopped": 38,
+    "of": 110,
+    "percent": 34.5,
+    "ci95": [
+     24.8,
+     44.9
+    ],
+    "contracts": 80,
+    "stopped_by": {
+     "number_not_in_evidence": 38
+    }
+   },
+   "after": {
+    "stopped": 106,
+    "of": 110,
+    "percent": 96.4,
+    "ci95": [
+     92.8,
+     99.1
+    ],
+    "contracts": 80,
+    "stopped_by": {
+     "number_not_in_evidence": 106
+    }
+   }
+  },
+  "invented_fee_added": {
+   "before": {
+    "stopped": 4063,
+    "of": 4170,
+    "percent": 97.4,
+    "ci95": [
+     96.8,
+     98.1
+    ],
+    "contracts": 408,
+    "stopped_by": {
+     "number_not_in_evidence": 4063
+    }
+   },
+   "after": {
+    "stopped": 4154,
+    "of": 4170,
+    "percent": 99.6,
+    "ci95": [
+     99.3,
+     99.9
+    ],
+    "contracts": 408,
+    "stopped_by": {
+     "number_not_in_evidence": 4154
+    }
+   }
+  },
+  "invented_party": {
+   "before": {
+    "stopped": 0,
+    "of": 531,
+    "percent": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ],
+    "contracts": 161,
+    "stopped_by": {}
+   },
+   "after": {
+    "stopped": 527,
+    "of": 531,
+    "percent": 99.2,
+    "ci95": [
+     98.2,
+     100.0
+    ],
+    "contracts": 161,
+    "stopped_by": {
+     "name_not_in_document": 527
+    }
+   }
+  },
+  "state_changed": {
+   "before": {
+    "stopped": 0,
+    "of": 240,
+    "percent": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ],
+    "contracts": 227,
+    "stopped_by": {}
+   },
+   "after": {
+    "stopped": 216,
+    "of": 240,
+    "percent": 90.0,
+    "ci95": [
+     86.1,
+     93.6
+    ],
+    "contracts": 227,
+    "stopped_by": {
+     "name_not_in_document": 216
+    }
+   }
+  },
+  "not_added": {
+   "before": {
+    "stopped": 0,
+    "of": 2258,
+    "percent": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ],
+    "contracts": 377,
+    "stopped_by": {}
+   },
+   "after": {
+    "stopped": 0,
+    "of": 2258,
+    "percent": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ],
+    "contracts": 377,
+    "stopped_by": {}
+   }
+  },
+  "not_removed": {
+   "before": {
+    "stopped": 0,
+    "of": 363,
+    "percent": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ],
+    "contracts": 230,
+    "stopped_by": {}
+   },
+   "after": {
+    "stopped": 0,
+    "of": 363,
+    "percent": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ],
+    "contracts": 230,
+    "stopped_by": {}
+   }
+  },
+  "duty_made_optional": {
+   "before": {
+    "stopped": 0,
+    "of": 1740,
+    "percent": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ],
+    "contracts": 350,
+    "stopped_by": {}
+   },
+   "after": {
+    "stopped": 0,
+    "of": 1740,
+    "percent": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ],
+    "contracts": 350,
+    "stopped_by": {}
+   }
+  },
+  "condition_dropped": {
+   "before": {
+    "stopped": 0,
+    "of": 702,
+    "percent": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ],
+    "contracts": 296,
+    "stopped_by": {}
+   },
+   "after": {
+    "stopped": 0,
+    "of": 702,
+    "percent": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ],
+    "contracts": 296,
+    "stopped_by": {}
+   }
+  },
+  "exclusivity_flipped": {
+   "before": {
+    "stopped": 0,
+    "of": 366,
+    "percent": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ],
+    "contracts": 181,
+    "stopped_by": {}
+   },
+   "after": {
+    "stopped": 0,
+    "of": 366,
+    "percent": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ],
+    "contracts": 181,
+    "stopped_by": {}
+   }
+  },
+  "party_roles_swapped": {
+   "before": {
+    "stopped": 0,
+    "of": 347,
+    "percent": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ],
+    "contracts": 79,
+    "stopped_by": {}
+   },
+   "after": {
+    "stopped": 2,
+    "of": 347,
+    "percent": 0.6,
+    "ci95": [
+     0.0,
+     1.4
+    ],
+    "contracts": 79,
+    "stopped_by": {
+     "name_not_in_document": 2
+    }
+   }
+  },
+  "true_but_off_question": {
+   "before": {
+    "stopped": 1,
+    "of": 2618,
+    "percent": 0.0,
+    "ci95": [
+     0.0,
+     0.1
+    ],
+    "contracts": 405,
+    "stopped_by": {
+     "number_not_in_evidence": 1
+    }
+   },
+   "after": {
+    "stopped": 1,
+    "of": 2618,
+    "percent": 0.0,
+    "ci95": [
+     0.0,
+     0.1
+    ],
+    "contracts": 405,
+    "stopped_by": {
+     "number_not_in_evidence": 1
+    }
+   }
+  }
+ },
+ "question_check_stopped": {
+  "question_names_unknown_party": {
+   "before": {
+    "stopped": 4150,
+    "of": 4170,
+    "percent": 99.5,
+    "ci95": [
+     98.9,
+     99.9
+    ],
+    "contracts": 408,
+    "stopped_by": {
+     "question_check": 4150
+    }
+   },
+   "after": {
+    "stopped": 4150,
+    "of": 4170,
+    "percent": 99.5,
+    "ci95": [
+     98.9,
+     99.9
+    ],
+    "contracts": 408,
+    "stopped_by": {
+     "question_check": 4150
+    }
+   }
+  }
+ },
+ "true_claims_stopped": {
+  "verbatim": {
+   "before": {
+    "stopped": 1,
+    "of": 4170,
+    "percent": 0.0,
+    "ci95": [
+     0.0,
+     0.1
+    ],
+    "contracts": 408,
+    "stopped_by": {
+     "number_not_in_evidence": 1
+    }
+   },
+   "after": {
+    "stopped": 1,
+    "of": 4170,
+    "percent": 0.0,
+    "ci95": [
+     0.0,
+     0.1
+    ],
+    "contracts": 408,
+    "stopped_by": {
+     "number_not_in_evidence": 1
+    }
+   }
+  },
+  "periods_in_digits": {
+   "before": {
+    "stopped": 0,
+    "of": 496,
+    "percent": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ],
+    "contracts": 208,
+    "stopped_by": {}
+   },
+   "after": {
+    "stopped": 0,
+    "of": 496,
+    "percent": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ],
+    "contracts": 208,
+    "stopped_by": {}
+   }
+  },
+  "periods_in_words": {
+   "before": {
+    "stopped": 0,
+    "of": 547,
+    "percent": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ],
+    "contracts": 224,
+    "stopped_by": {}
+   },
+   "after": {
+    "stopped": 0,
+    "of": 547,
+    "percent": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ],
+    "contracts": 224,
+    "stopped_by": {}
+   }
+  },
+  "dates_as_iso": {
+   "before": {
+    "stopped": 0,
+    "of": 110,
+    "percent": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ],
+    "contracts": 80,
+    "stopped_by": {}
+   },
+   "after": {
+    "stopped": 0,
+    "of": 110,
+    "percent": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ],
+    "contracts": 80,
+    "stopped_by": {}
+   }
+  },
+  "dollars_shortened": {
+   "before": {
+    "stopped": 21,
+    "of": 45,
+    "percent": 46.7,
+    "ci95": [
+     30.2,
+     62.2
+    ],
+    "contracts": 41,
+    "stopped_by": {
+     "number_not_in_evidence": 21
+    }
+   },
+   "after": {
+    "stopped": 0,
+    "of": 45,
+    "percent": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ],
+    "contracts": 41,
+    "stopped_by": {}
+   }
+  },
+  "percent_spelled_out": {
+   "before": {
+    "stopped": 0,
+    "of": 60,
+    "percent": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ],
+    "contracts": 51,
+    "stopped_by": {}
+   },
+   "after": {
+    "stopped": 0,
+    "of": 60,
+    "percent": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ],
+    "contracts": 51,
+    "stopped_by": {}
+   }
+  },
+  "same_period_other_unit": {
+   "before": {
+    "stopped": 217,
+    "of": 295,
+    "percent": 73.6,
+    "ci95": [
+     66.4,
+     80.3
+    ],
+    "contracts": 159,
+    "stopped_by": {
+     "number_not_in_evidence": 217
+    }
+   },
+   "after": {
+    "stopped": 0,
+    "of": 295,
+    "percent": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ],
+    "contracts": 159,
+    "stopped_by": {}
+   }
+  },
+  "plain_verbs": {
+   "before": {
+    "stopped": 0,
+    "of": 1710,
+    "percent": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ],
+    "contracts": 346,
+    "stopped_by": {}
+   },
+   "after": {
+    "stopped": 0,
+    "of": 1710,
+    "percent": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ],
+    "contracts": 346,
+    "stopped_by": {}
+   }
+  },
+  "only_first_half_quoted": {
+   "before": {
+    "stopped": 0,
+    "of": 3224,
+    "percent": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ],
+    "contracts": 390,
+    "stopped_by": {}
+   },
+   "after": {
+    "stopped": 0,
+    "of": 3224,
+    "percent": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ],
+    "contracts": 390,
+    "stopped_by": {}
+   }
+  },
+  "quote_stops_before_the_fact": {
+   "before": {
+    "stopped": 0,
+    "of": 3224,
+    "percent": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ],
+    "contracts": 390,
+    "stopped_by": {}
+   },
+   "after": {
+    "stopped": 117,
+    "of": 3224,
+    "percent": 3.6,
+    "ci95": [
+     2.7,
+     4.6
+    ],
+    "contracts": 390,
+    "stopped_by": {
+     "number_not_in_evidence": 117
+    }
+   }
+  }
+ },
+ "note": "No model runs. A corrupted claim that is not stopped here would go to the support check of the model, which this file does not measure. Claims are clause text edited by rules, not written by a model.",
+ "environment": {
+  "command": "python -m benchmarks.unsupported --cuad .local/cuad/data --split dev",
+  "commit": "85dc3612db77e59624189cc00c03e8d5cf3f18f5",
+  "uncommitted_changes": false,
+  "measured_at": "2026-12-24T01:36:17+00:00",
+  "python": "3.13.18",
+  "os": "Linux-6.18.44-fc-v5705-x86_64-with-glibc2.39",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+  "cpu_count": 4,
+  "packages": {
+   "numpy": "2.5.5",
+   "onnxruntime": "1.32.0",
+   "tokenizers": null,
+   "fastapi": "0.162.0",
+   "uvicorn": "0.54.0",
+   "sqlalchemy": "2.1.6"
+  }
+ }
+}

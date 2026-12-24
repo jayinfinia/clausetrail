@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1210 650" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" role="img" aria-labelledby="title desc">
+<title id="title">Clausetrail architecture</title>
+<desc id="desc">Import: files are optionally redacted, stored and queued, parsed into passages, turned into proposed values, reviewed by a person and only then added to the approved register. Questions: access is checked first. Date and count questions query the approved register without a model. Other questions retrieve passages. With a model, drafted claims must pass a quote and number check and a support check. Without one, the passages are shown. Access is rechecked before anything is returned.</desc>
+<defs>
+<marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" fill="#58686f"/></marker>
+<style>
+.box{stroke-width:1.5}.code{fill:#e2eef1;stroke:#1d5c6b}.person{fill:#e4f3e8;stroke:#1d6a3a}.model{fill:#fff2d6;stroke:#8a5300}.data{fill:#ffffff;stroke:#8b9aa1}
+.name{font-size:15px;font-weight:600;fill:#15222a}.text{fill:#3b4a52}.lane{font-size:12px;font-weight:700;letter-spacing:1.2px;fill:#58686f}.label{font-size:12px;fill:#58686f}
+.flow{fill:none;stroke:#58686f;stroke-width:1.5;marker-end:url(#arrow)}
+</style>
+</defs>
+<rect width="1210" height="650" fill="#ffffff"/>
+<text x="30" y="36" font-size="19" font-weight="700" fill="#15222a">Every claim a model writes must pass checks before anyone sees it</text>
+<g transform="translate(30 54)"><rect class="box code" width="16" height="16" rx="3"/><text class="text" x="24" y="13">Fixed rules in code</text><rect class="box model" x="165" width="16" height="16" rx="3"/><text class="text" x="189" y="13">AI model (optional)</text><rect class="box person" x="335" width="16" height="16" rx="3"/><text class="text" x="359" y="13">Person</text><rect class="box data" x="430" width="16" height="16" rx="3"/><text class="text" x="454" y="13">Input or result</text></g>
+
+<text class="lane" x="30" y="112">IMPORT</text>
+<rect class="box data" x="30" y="124" width="170" height="98" rx="8"/><text class="name" x="44" y="149">Files</text><text class="text" x="44" y="171">PDF, scans, Word,</text><text class="text" x="44" y="189">Excel, CSV, text</text>
+<rect class="box code" x="226" y="124" width="170" height="98" rx="8"/><text class="name" x="240" y="149">Redact and store</text><text class="text" x="240" y="171">Redaction is a setting.</text><text class="text" x="240" y="189">If on, only the redacted</text><text class="text" x="240" y="207">copy is stored</text>
+<rect class="box code" x="422" y="124" width="170" height="98" rx="8"/><text class="name" x="436" y="149">Parse</text><text class="text" x="436" y="171">Job queue with retries,</text><text class="text" x="436" y="189">separate process with</text><text class="text" x="436" y="207">time and size limits</text>
+<rect class="box code" x="618" y="124" width="170" height="98" rx="8"/><text class="name" x="632" y="149">Propose values</text><text class="text" x="632" y="171">Exact labels only. Each</text><text class="text" x="632" y="189">value has a passage.</text><text class="text" x="632" y="207">A model can assist</text>
+<rect class="box person" x="814" y="124" width="170" height="98" rx="8"/><text class="name" x="828" y="149">Review</text><text class="text" x="828" y="171">Checks the evidence,</text><text class="text" x="828" y="189">confirms execution,</text><text class="text" x="828" y="207">approves</text>
+<rect class="box data" x="1010" y="124" width="170" height="98" rx="8"/><text class="name" x="1024" y="149">Approved register</text><text class="text" x="1024" y="171">Deadlines, alerts,</text><text class="text" x="1024" y="189">CSV export</text>
+<path class="flow" d="M200 170h24"/><path class="flow" d="M396 170h24"/><path class="flow" d="M592 170h24"/><path class="flow" d="M788 170h24"/><path class="flow" d="M984 170h24"/>
+<path class="flow" d="M507 222v28h196v56"/><text class="label" x="519" y="243">passages with their location</text>
+
+<text class="lane" x="30" y="296">QUESTION</text>
+<rect class="box data" x="30" y="308" width="170" height="98" rx="8"/><text class="name" x="44" y="333">Question</text><text class="text" x="44" y="355">About all agreements</text><text class="text" x="44" y="373">or selected ones</text>
+<rect class="box code" x="226" y="308" width="170" height="98" rx="8"/><text class="name" x="240" y="333">Access check</text><text class="text" x="240" y="355">Only agreements this</text><text class="text" x="240" y="373">person may read</text>
+<rect class="box code" x="422" y="308" width="170" height="98" rx="8"/><text class="name" x="436" y="333">Date or count?</text><text class="text" x="436" y="355">Recognized report</text><text class="text" x="436" y="373">questions skip the</text><text class="text" x="436" y="391">model</text>
+<rect class="box code" x="618" y="308" width="170" height="98" rx="8"/><text class="name" x="632" y="333">Retrieve passages</text><text class="text" x="632" y="355">Keywords, plus local</text><text class="text" x="632" y="373">embeddings if set up.</text><text class="text" x="632" y="391">Limit 20,000 characters</text>
+<rect class="box model" x="814" y="308" width="170" height="98" rx="8"/><text class="name" x="828" y="333">Draft claims</text><text class="text" x="828" y="355">Every claim must quote</text><text class="text" x="828" y="373">a passage</text>
+<rect class="box code" x="1010" y="308" width="170" height="98" rx="8"/><text class="name" x="1024" y="333">Quote check</text><text class="text" x="1024" y="355">Quote is in the source,</text><text class="text" x="1024" y="373">numbers and dates are</text><text class="text" x="1024" y="391">backed by it</text>
+<path class="flow" d="M200 354h24"/><path class="flow" d="M396 354h24"/><path class="flow" d="M592 354h24"/><path class="flow" d="M788 354h24"/>
+<path class="flow" d="M984 354h24"/><text class="label" x="597" y="346">no</text>
+
+<path class="flow" d="M507 406v80"/><text class="label" x="515" y="448">yes</text>
+<path class="flow" d="M703 406v34h166v46"/><text class="label" x="711" y="432">no model: passages only</text>
+<path class="flow" d="M1095 406v80"/>
+<rect class="box code" x="422" y="488" width="170" height="98" rx="8"/><text class="name" x="436" y="513">Register query</text><text class="text" x="436" y="535">Counts and dates from</text><text class="text" x="436" y="553">approved facts only</text>
+<rect class="box data" x="618" y="488" width="170" height="98" rx="8"/><text class="name" x="632" y="513">Cited result</text><text class="text" x="632" y="535">Checked claims, report,</text><text class="text" x="632" y="553">passages, or a notice</text><text class="text" x="632" y="571">that evidence is missing</text>
+<rect class="box code" x="814" y="488" width="170" height="98" rx="8"/><text class="name" x="828" y="513">Access recheck</text><text class="text" x="828" y="535">Refuses if a source</text><text class="text" x="828" y="553">changed or access was</text><text class="text" x="828" y="571">removed meanwhile</text>
+<rect class="box model" x="1010" y="488" width="170" height="98" rx="8"/><text class="name" x="1024" y="513">Support check</text><text class="text" x="1024" y="535">Second model call.</text><text class="text" x="1024" y="553">Claims without a clear</text><text class="text" x="1024" y="571">yes are removed</text>
+<path class="flow" d="M1010 534h-24"/><path class="flow" d="M814 534h-24"/>
+<path class="flow" d="M507 586v30h392v-28"/>
+</svg>

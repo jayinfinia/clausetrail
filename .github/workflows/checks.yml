@@ -1,8 +1,78 @@
 name: Application checks
-on: [push, pull_request]
+on:
+  push:
+  pull_request:
+  schedule:
+    - cron: "17 6 * * 1"  # Mondays: new vulnerabilities are published without anyone pushing
 permissions:
   contents: read
 jobs:
+  static:
+    name: Lint and types
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements*.txt
+      - run: pip install -r requirements-dev.txt -r requirements-checks.txt
+      - name: Lint and security rules
+        run: ruff check --output-format github .
+      - name: Types
+        if: always()
+        run: mypy
+  dependencies:
+    name: Dependency security
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements*.txt
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: pip install -r requirements-checks.txt
+      # Accepted: CVE-2026-137940 (Pillow, no fixed release). It needs an ImageMath division, which nothing here
+      # calls, and Pillow is only a test dependency. Remove the exception once a fixed Pillow is out.
+      - name: Python packages
+        run: pip-audit -r requirements-dev.txt -r requirements-bench.txt -r requirements-checks.txt --ignore-vuln CVE-2026-137940
+      - name: Interface packages
+        if: always()
+        run: npm audit --prefix frontend --audit-level=moderate
+  retrieval:
+    name: Retrieval quality and speed
+    runs-on: ubuntu-latest
+    env:
+      CUAD_COMMIT: 67faa0e6023b04fcaae6cc09497ab00e5d63a2a2
+      CUAD_SHA256: f8161d18bea4e9c05e78fa6dda61c19c846fb8087ea969c172753bc2f45b999a
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements*.txt
+      - run: pip install -r requirements-dev.txt -r requirements-ml.txt
+      - uses: actions/cache@v4
+        with:
+          path: |
+            .local/cuad.zip
+            .local/models
+          key: retrieval-${{ env.CUAD_COMMIT }}-${{ hashFiles('scripts/fetch_embedding_model.py', 'requirements-ml.txt') }}
+      - name: Public contracts and embedding model
+        run: |
+          mkdir -p .local
+          [ -f .local/cuad.zip ] || curl -fsSL --retry 3 -o .local/cuad.zip "https://raw.githubusercontent.com/TheAtticusProject/cuad/$CUAD_COMMIT/data.zip"
+          echo "$CUAD_SHA256  .local/cuad.zip" | sha256sum -c
+          unzip -qo .local/cuad.zip -d .local/cuad
+          [ -f .local/models/all-MiniLM-L6-v2/model.int8.onnx ] || python scripts/fetch_embedding_model.py
+      - name: Compare with the committed baseline
+        run: python -m benchmarks.regression --cuad .local/cuad --models .local/models/all-MiniLM-L6-v2
   backend:
     runs-on: ubuntu-latest
     strategy:
@@ -28,10 +98,17 @@ jobs:
         with:
           python-version: "3.12"
           cache: pip
-      - run: pip install -r requirements-dev.txt
-      - name: SQLite acceptance
+          cache-dependency-path: requirements*.txt
+      - run: pip install -r requirements-dev.txt -r requirements-checks.txt
+      - name: SQLite acceptance, with coverage
         if: matrix.database == 'sqlite'
-        run: python -m unittest discover -s tests -v
+        run: coverage run -m unittest discover -s tests -v
+      - name: Coverage of backend/
+        if: matrix.database == 'sqlite'
+        run: |
+          coverage combine -q
+          { echo '### Test coverage of backend/'; coverage report --format=markdown --fail-under=0; } >> "$GITHUB_STEP_SUMMARY"
+          coverage report
       - name: PostgreSQL acceptance
         if: matrix.database == 'postgres'
         env:

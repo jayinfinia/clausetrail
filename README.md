@@ -12,7 +12,7 @@ When an AI system reads contracts for a team, the hard part is not producing an 
 
 | Requirement | How it is enforced |
 |---|---|
-| **Traceable** | Each claim cites passages; the quote must occur verbatim in the source, numbers in the claim must appear in the cited text, and a separate support-check call must agree. Otherwise the claim is dropped and the answer is marked partial or abstains. |
+| **Traceable** | Each claim cites passages; the quote must occur verbatim in the source, amounts and dates in the claim must appear in the cited text, names must appear in the document, and a separate support-check call must agree. Otherwise the claim is dropped and the answer is marked partial or abstains. |
 | **Auditable** | Nothing extracted becomes a fact until a reviewer approves it with evidence. Imports, reviews, label edits and settings changes are logged with who, when, old and new value. Deadlines and counts come from reviewed facts, not from a model. |
 | **Private** | Sensitive values are redacted locally (rules, OCR and an optional local Llama model) before a document is stored. With real documents, question answering only talks to a local model. Claude can write answers for the fictional demo and tag redacted text, always to a destination fixed in code. |
 
@@ -39,6 +39,7 @@ Evaluated on the official test split of [CUAD](https://www.atticusprojectai.org/
 | Speed, hybrid against the previous version | Repeat-question p95 8.7 ms against 24.2 ms. First question on a document 25.8 ms against 23.0 ms |
 | Load, 16 clients, evidence search | 101 requests per second against 27, p95 263 ms against 801 ms |
 | Quote check: altered or borrowed quotes accepted | **0 of 6,461** (genuine quotes rejected: 0 of 4,862) |
+| Misstated claims with a real quote, stopped without a model | Changed amounts **89.9%** (was 61.7%), swapped units 95.1% (was 0%), invented parties 109 of 109 (was 0). Changed meaning, such as an added "not", **0%**: only the model's support check can catch it |
 | Redaction: injected SSNs, tax IDs, card and account numbers, birth dates caught | **1,326 of 1,326**, with 9 flags on 4.8M characters of clean text, all real account or tax numbers |
 | Default extractor on real contracts | Abstains on 99.7% of fields instead of guessing |
 | End to end with a local 7B model (qwen2.5:7b, 100 questions, hybrid search, 20,000-character budget) | Declined **88%** of questions whose clause is absent; answered **52%** of answerable questions with a citation on the annotated clause |
@@ -154,7 +155,7 @@ python scripts/start.py
 
 ```sh
 pip install -r requirements-dev.txt
-python -m unittest discover -s tests -v       # 235 tests
+python -m unittest discover -s tests -v       # 243 tests
 npm ci --prefix frontend && npm run build --prefix frontend
 python -m scripts.smoke http://localhost:8000  # live HTTP flow against a running demo
 ```

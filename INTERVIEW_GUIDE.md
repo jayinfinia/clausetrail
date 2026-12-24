@@ -42,6 +42,9 @@ Test: explain it to someone outside engineering, then have them say it back.
 **Predict:** a score separates answerable from unanswerable questions with AUROC 0.78. Knowing only how common each clause type is gives 0.84. Is the score useful?
 <details><summary>Check</summary>Not as a gate. Within one clause type it reaches 0.79, but document length alone gives 0.74. At the chosen threshold it declines only a third of absent clauses.</details>
 
+**Predict:** a claim quotes "upon thirty (30) days notice" but says 60 days. "60 days" appears once elsewhere in the contract. The pipeline looks for missing numbers in other passages and cites the one it finds. What happens, and what would you change?
+<details><summary>Check</summary>The claim used to pass, now with a citation that looks like support. See `replaced_amount()`. Then predict which corruptions no such rule can catch, and check section 6 of docs/EVALUATION.md.</details>
+
 ### Systems
 
 **Predict:** the cache key is the document's text hash rather than its ID. What bug does that prevent, and what does it cost?

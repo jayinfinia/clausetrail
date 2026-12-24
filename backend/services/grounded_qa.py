@@ -4,7 +4,7 @@ from pydantic import BaseModel, ConfigDict, Field, StrictBool, ValidationError
 from backend.domain import framework as fw
 from backend.domain.framework import ORGANIZATION
 from backend.services import qa_provider
-from backend.services.quotes import check_literals, exact_quote, numbers  # noqa: F401 (exact_quote and numbers are used by eval/tests)
+from backend.services.quotes import check_literals, exact_quote, numbers, replaced_amount  # noqa: F401 (exact_quote and numbers are used by eval/tests)
 from backend.services.retrieval import retrieve
 from backend.services.queries import answer as database_answer, is_deadline_report
 
@@ -312,6 +312,29 @@ def unmatched_name(question,records):
             run=[]
     return None
 
+CALENDAR={w.casefold() for w in 'January February March April May June July August September October November December Monday Tuesday Wednesday Thursday Friday Saturday Sunday United States America American'.split()}
+
+def unknown_name(claim,records):
+    """A capitalized name in a claim that the cited documents never mention, or None.
+
+    Narrower than unmatched_name, because it rejects a claim: only a run of capitalized words (or one word that is
+    not first in its sentence) counts, words written in capitals throughout are ignored, and a word sharing its
+    stem with the document is known ("English law" and "the laws of England")."""
+    corpus=' '.join([str(b.get('text') or '') for r in records for b in (r.blocks or [])]+[document_label(r) for r in records]).casefold(); vocabulary=None
+    for sentence in re.split(r'(?<=[.?!:;])\s+',claim.strip()):
+        run=[]
+        for i,word in enumerate(re.findall(r"[A-Za-z0-9][A-Za-z0-9&'’-]*",sentence)+['']):
+            if i>0 and word[:1].isupper() and not word.isupper():run.append(word);continue
+            for w in run:
+                bare=re.sub(r"['’]s?$",'',w).casefold()
+                if len(bare)<4 or bare in CALENDAR or bare in OWN_NAMES or clause_word(bare) or bare in corpus:continue
+                if vocabulary is None:vocabulary=set(re.findall(r'[a-z]{4,}',corpus))
+                stem=bare[:max(4,len(bare)-3)]
+                if any(v.startswith(stem) for v in vocabulary):continue
+                return ' '.join(run)
+            run=[]
+    return None
+
 END_TERMS=re.compile(r'\b(?:expir\w*|terminat\w*)\b',re.I)
 # Lines that legitimately carry other dates: survival periods and amendment change statements.
 NOT_END=re.compile(r'confidential|extend|chang|amend|surviv',re.I)
@@ -326,7 +349,7 @@ def end_date_conflict(record):
             for d in ISO.findall(text):found.setdefault(d,b.get('locator',''))
     return found if len(found)>1 else {}
 
-DIAGNOSTIC_KEYS=('claims_drafted','malformed_claims','quote_not_found','number_not_in_evidence','support_check_failed','unsupported','off_question')
+DIAGNOSTIC_KEYS=('claims_drafted','malformed_claims','quote_not_found','number_not_in_evidence','name_not_in_document','support_check_failed','unsupported','off_question')
 
 def new_diagnostics():
     """Counts only (never content) explaining why claims were dropped; returned with the answer for debugging."""
@@ -415,6 +438,8 @@ def ask(question,records,mode='auto',today=None):
             if not found:failure='quote_not_found';break
             for c,s in found:refs.append(c);used.append(s)
         computed=[]
+        # Checked against the quotes alone, before other passages are searched: in a long contract almost any amount occurs somewhere.
+        if failure is None and replaced_amount(claim.text,' '.join(c['text'] for c in refs)):failure='number_not_in_evidence'
         if failure is None:
             # Extra guard: generated numeric/date literals must appear in cited context (the passages plus the cited
             # documents' names and identity, so "07-mta-restricted.txt" is not a number). A date that is a stated
@@ -431,6 +456,7 @@ def ask(question,records,mode='auto',today=None):
                 if not extra:failure='number_not_in_evidence';break
                 refs.append(extra);used.append(found[0])
                 if check_literals(literal,' '.join(x['text'] for x in used))[1]:computed.append(literal)
+            if failure is None and unknown_name(claim.text,[by_id[x] for x in docs if x in by_id]):failure='name_not_in_document'
         if failure:
             diagnostics[failure]+=1;rejected+=1;continue
         candidates.append({'text':claim.text,'citations':refs,'sources':used,'computed':computed})

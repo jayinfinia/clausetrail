@@ -48,6 +48,11 @@ class AppTests(unittest.TestCase):
         result=self.approve(rid); self.assertEqual(result.status_code,200,result.text)
         due=self.client.get('/api/dashboard').json()['deadlines']
         self.assertEqual(len(due),3); self.assertIn('2027-01-29',[d['date'] for d in due])
+    def test_review_queue_counts_the_fields_that_were_found(self):
+        rid=self.processed(TEXT.replace('2027-02-28','03/04/27'))
+        row=next(r for r in self.client.get('/api/agreements').json() if r['id']==rid)
+        self.assertEqual(row['fields_found'],6)  # seven labels in the text, but the ambiguous date has no value
+        self.assertNotIn('proposals',row)
     def test_metrics_need_a_reviewer_and_hold_no_content(self):
         from backend import metrics
         metrics.reset(); self.processed()

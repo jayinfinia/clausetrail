@@ -8,6 +8,7 @@ Every comparison gives each system the same maximum number of characters. See be
 import argparse
 import random
 import re
+import zlib
 from collections import defaultdict
 from concurrent.futures import ProcessPoolExecutor
 
@@ -76,6 +77,11 @@ def run(job):
     return rows, ranks
 
 
+def sampled(run):
+    """One 8-word run in eight, the same ones every time: Python's own hash() differs between processes."""
+    return zlib.crc32(' '.join(run).encode()) % 8 == 0
+
+
 def near_duplicates(cuad, threshold=.2):
     """Test contracts that share many 8-word runs with some dev contract (renewed deals, form agreements)."""
     def runs(text):
@@ -83,10 +89,10 @@ def near_duplicates(cuad, threshold=.2):
     where = defaultdict(set)
     for i, c in enumerate(load(cuad, 'dev')):
         for r in runs(c['text']):
-            if hash(r) % 8 == 0: where[r].add(i)
+            if sampled(r): where[r].add(i)
     out = []
     for i, c in enumerate(load(cuad, 'test')):
-        mine = [r for r in runs(c['text']) if hash(r) % 8 == 0]; count = defaultdict(int)
+        mine = [r for r in runs(c['text']) if sampled(r)]; count = defaultdict(int)
         for r in mine:
             for j in where.get(r, ()): count[j] += 1
         if mine and max(count.values(), default=0) / len(mine) > threshold: out.append(i)
@@ -100,7 +106,8 @@ def difference(rows, a, b, metric='hit', trials=2000):
     for ci, _, name, budget, s in rows:
         if (name, budget) == a: per[ci][0] += s[metric]; per[ci][1] += 1
         if (name, budget) == b: per[ci][0] -= s[metric]
-    values = np.array(list(per.values()), dtype=float); rng = np.random.default_rng(SEED)
+    values = np.array([per[c] for c in sorted(per)], dtype=float)  # sorted, so the interval does not depend on how work was split
+    rng = np.random.default_rng(SEED)
     pick = rng.integers(0, len(values), (trials, len(values))); boot = values[pick].sum(1); boot = 100 * boot[:, 0] / boot[:, 1]
     return {'a': list(a), 'b': list(b), 'metric': metric, 'points': round(float(100 * values[:, 0].sum() / values[:, 1].sum()), 1),
             'ci95': [round(float(x), 1) for x in np.percentile(boot, [2.5, 97.5])]}
@@ -130,7 +137,7 @@ def main():
     result = {'stage': 'retrieval', 'dataset': f'CUAD v1 {args.split} split', 'contracts': contracts, 'questions': questions, 'embedding': f'all-MiniLM-L6-v2 {args.variant}', 'seed': SEED,
               'by_budget': table(rows), 'paired_differences': [difference(rows, a, b, m) for a, b in pairs for m in ('hit', 'whole_clause')],
               'ranking_of_600_char_windows': {n: {m: round(100 * float(np.mean([s[m] for s in v])), 1) for m in v[0]} for n, v in ranking.items()},
-              'by_category': sorted(({'category': c, 'questions': len(v['hybrid@20000']), **{k: round(100 * float(np.mean(x)), 1) for k, x in v.items()}} for c, v in categories.items()), key=lambda r: r['hybrid@10000'])}
+              'by_category': sorted(({'category': c, 'questions': len(v['hybrid@20000']), **{k: round(100 * float(np.mean(x)), 1) for k, x in v.items()}} for c, v in categories.items()), key=lambda r: (r['hybrid@10000'], r['category']))}
     if args.split == 'test':
         skip = set(near_duplicates(args.cuad)); kept = [r for r in rows if r[0] not in skip]
         result['without_near_duplicates_of_dev'] = {'removed_contracts': len(skip), 'by_budget': [r for r in table(kept) if r['system'] in ('frozen_baseline', 'lexical', 'hybrid')]}

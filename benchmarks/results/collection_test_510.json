@@ -1,0 +1,447 @@
+{
+ "stage": "collection retrieval",
+ "dataset": "CUAD v1 test split",
+ "also_searched": [
+  "dev"
+ ],
+ "question_names_party_by": "name without legal suffix",
+ "contracts_asked_about": 97,
+ "embedding": "all-MiniLM-L6-v2 int8",
+ "seed": 20261113,
+ "by_size": [
+  {
+   "contracts_searched": 510,
+   "budget_chars": 10000,
+   "system": "before_hybrid",
+   "questions": 194,
+   "hit": 16.5,
+   "whole_clause": 15.5,
+   "right_document": 86.6,
+   "share_on_target": 4.4,
+   "median_documents_sent": 26.0,
+   "median_chars_sent": 10000.0,
+   "hit_when_name_is_in_one_contract": 18.4,
+   "questions_when_name_is_in_one_contract": 152
+  },
+  {
+   "contracts_searched": 510,
+   "budget_chars": 10000,
+   "system": "before_lexical",
+   "questions": 194,
+   "hit": 13.4,
+   "whole_clause": 12.4,
+   "right_document": 84.0,
+   "share_on_target": 3.9,
+   "median_documents_sent": 23.0,
+   "median_chars_sent": 10000.0,
+   "hit_when_name_is_in_one_contract": 14.5,
+   "questions_when_name_is_in_one_contract": 152
+  },
+  {
+   "contracts_searched": 510,
+   "budget_chars": 10000,
+   "system": "hybrid",
+   "questions": 194,
+   "hit": 78.4,
+   "whole_clause": 75.8,
+   "right_document": 96.9,
+   "share_on_target": 71.2,
+   "median_documents_sent": 8.0,
+   "median_chars_sent": 10000.0,
+   "hit_when_name_is_in_one_contract": 80.9,
+   "questions_when_name_is_in_one_contract": 152
+  },
+  {
+   "contracts_searched": 510,
+   "budget_chars": 10000,
+   "system": "lexical",
+   "questions": 194,
+   "hit": 74.7,
+   "whole_clause": 73.2,
+   "right_document": 96.9,
+   "share_on_target": 71.1,
+   "median_documents_sent": 7.0,
+   "median_chars_sent": 9999.0,
+   "hit_when_name_is_in_one_contract": 76.3,
+   "questions_when_name_is_in_one_contract": 152
+  },
+  {
+   "contracts_searched": 510,
+   "budget_chars": 20000,
+   "system": "before_hybrid",
+   "questions": 194,
+   "hit": 16.5,
+   "whole_clause": 15.5,
+   "right_document": 88.1,
+   "share_on_target": 2.7,
+   "median_documents_sent": 48.0,
+   "median_chars_sent": 20000.0,
+   "hit_when_name_is_in_one_contract": 18.4,
+   "questions_when_name_is_in_one_contract": 152
+  },
+  {
+   "contracts_searched": 510,
+   "budget_chars": 20000,
+   "system": "before_lexical",
+   "questions": 194,
+   "hit": 15.5,
+   "whole_clause": 13.9,
+   "right_document": 90.2,
+   "share_on_target": 2.6,
+   "median_documents_sent": 43.0,
+   "median_chars_sent": 20000.0,
+   "hit_when_name_is_in_one_contract": 17.1,
+   "questions_when_name_is_in_one_contract": 152
+  },
+  {
+   "contracts_searched": 510,
+   "budget_chars": 20000,
+   "system": "hybrid",
+   "questions": 194,
+   "hit": 87.1,
+   "whole_clause": 84.5,
+   "right_document": 96.9,
+   "share_on_target": 72.6,
+   "median_documents_sent": 11.0,
+   "median_chars_sent": 20000.0,
+   "hit_when_name_is_in_one_contract": 88.8,
+   "questions_when_name_is_in_one_contract": 152
+  },
+  {
+   "contracts_searched": 510,
+   "budget_chars": 20000,
+   "system": "lexical",
+   "questions": 194,
+   "hit": 85.1,
+   "whole_clause": 83.5,
+   "right_document": 97.4,
+   "share_on_target": 72.1,
+   "median_documents_sent": 10.0,
+   "median_chars_sent": 19999.0,
+   "hit_when_name_is_in_one_contract": 86.8,
+   "questions_when_name_is_in_one_contract": 152
+  }
+ ],
+ "paired_differences": [
+  {
+   "a": [
+    [
+     "hybrid",
+     510
+    ],
+    10000
+   ],
+   "b": [
+    [
+     "before_hybrid",
+     510
+    ],
+    10000
+   ],
+   "metric": "hit",
+   "points": 61.9,
+   "ci95": [
+    54.6,
+    69.1
+   ]
+  },
+  {
+   "a": [
+    [
+     "hybrid",
+     510
+    ],
+    10000
+   ],
+   "b": [
+    [
+     "before_hybrid",
+     510
+    ],
+    10000
+   ],
+   "metric": "whole_clause",
+   "points": 60.3,
+   "ci95": [
+    53.1,
+    68.0
+   ]
+  },
+  {
+   "a": [
+    [
+     "lexical",
+     510
+    ],
+    10000
+   ],
+   "b": [
+    [
+     "before_lexical",
+     510
+    ],
+    10000
+   ],
+   "metric": "hit",
+   "points": 61.3,
+   "ci95": [
+    53.6,
+    68.6
+   ]
+  },
+  {
+   "a": [
+    [
+     "lexical",
+     510
+    ],
+    10000
+   ],
+   "b": [
+    [
+     "before_lexical",
+     510
+    ],
+    10000
+   ],
+   "metric": "whole_clause",
+   "points": 60.8,
+   "ci95": [
+    53.1,
+    68.0
+   ]
+  },
+  {
+   "a": [
+    [
+     "hybrid",
+     510
+    ],
+    10000
+   ],
+   "b": [
+    [
+     "lexical",
+     510
+    ],
+    10000
+   ],
+   "metric": "hit",
+   "points": 3.6,
+   "ci95": [
+    -0.5,
+    7.7
+   ]
+  },
+  {
+   "a": [
+    [
+     "hybrid",
+     510
+    ],
+    10000
+   ],
+   "b": [
+    [
+     "lexical",
+     510
+    ],
+    10000
+   ],
+   "metric": "whole_clause",
+   "points": 2.6,
+   "ci95": [
+    -1.0,
+    6.7
+   ]
+  },
+  {
+   "a": [
+    [
+     "hybrid",
+     510
+    ],
+    20000
+   ],
+   "b": [
+    [
+     "before_hybrid",
+     510
+    ],
+    20000
+   ],
+   "metric": "hit",
+   "points": 70.6,
+   "ci95": [
+    63.9,
+    77.8
+   ]
+  },
+  {
+   "a": [
+    [
+     "hybrid",
+     510
+    ],
+    20000
+   ],
+   "b": [
+    [
+     "before_hybrid",
+     510
+    ],
+    20000
+   ],
+   "metric": "whole_clause",
+   "points": 69.1,
+   "ci95": [
+    61.9,
+    76.3
+   ]
+  },
+  {
+   "a": [
+    [
+     "lexical",
+     510
+    ],
+    20000
+   ],
+   "b": [
+    [
+     "before_lexical",
+     510
+    ],
+    20000
+   ],
+   "metric": "hit",
+   "points": 69.6,
+   "ci95": [
+    61.9,
+    76.8
+   ]
+  },
+  {
+   "a": [
+    [
+     "lexical",
+     510
+    ],
+    20000
+   ],
+   "b": [
+    [
+     "before_lexical",
+     510
+    ],
+    20000
+   ],
+   "metric": "whole_clause",
+   "points": 69.6,
+   "ci95": [
+    61.9,
+    76.8
+   ]
+  },
+  {
+   "a": [
+    [
+     "hybrid",
+     510
+    ],
+    20000
+   ],
+   "b": [
+    [
+     "lexical",
+     510
+    ],
+    20000
+   ],
+   "metric": "hit",
+   "points": 2.1,
+   "ci95": [
+    -0.5,
+    5.2
+   ]
+  },
+  {
+   "a": [
+    [
+     "hybrid",
+     510
+    ],
+    20000
+   ],
+   "b": [
+    [
+     "lexical",
+     510
+    ],
+    20000
+   ],
+   "metric": "whole_clause",
+   "points": 1.0,
+   "ci95": [
+    -2.1,
+    4.1
+   ]
+  }
+ ],
+ "no_name_in_question": [
+  {
+   "system": "before_lexical",
+   "questions": 41,
+   "contracts_searched": 102,
+   "budget_chars": 20000,
+   "contracts_with_clause_found_percent": 22.1,
+   "sent_contracts_that_have_the_clause_percent": 48.9,
+   "contracts_sent_per_question": 32.9
+  },
+  {
+   "system": "before_hybrid",
+   "questions": 41,
+   "contracts_searched": 102,
+   "budget_chars": 20000,
+   "contracts_with_clause_found_percent": 26.6,
+   "sent_contracts_that_have_the_clause_percent": 50.2,
+   "contracts_sent_per_question": 35.8
+  },
+  {
+   "system": "lexical",
+   "questions": 41,
+   "contracts_searched": 102,
+   "budget_chars": 20000,
+   "contracts_with_clause_found_percent": 22.0,
+   "sent_contracts_that_have_the_clause_percent": 49.6,
+   "contracts_sent_per_question": 32.3
+  },
+  {
+   "system": "hybrid",
+   "questions": 41,
+   "contracts_searched": 102,
+   "budget_chars": 20000,
+   "contracts_with_clause_found_percent": 26.6,
+   "sent_contracts_that_have_the_clause_percent": 51.0,
+   "contracts_sent_per_question": 35.1
+  }
+ ],
+ "environment": {
+  "command": "python -m benchmarks.collection --cuad .local/cuad/data --models .local/models/all-MiniLM-L6-v2 --split test --extra dev --sample 2 --sizes 510 --name collection_test_510",
+  "commit": "4c1d82fd5fcc7442536f693033309a813d395415",
+  "uncommitted_changes": false,
+  "measured_at": "2026-12-24T02:34:40+00:00",
+  "python": "3.13.18",
+  "os": "Linux-6.18.44-fc-v5705-x86_64-with-glibc2.39",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+  "cpu_count": 4,
+  "packages": {
+   "numpy": "2.5.5",
+   "onnxruntime": "1.32.0",
+   "tokenizers": "0.23.3",
+   "fastapi": "0.162.0",
+   "uvicorn": "0.54.0",
+   "sqlalchemy": "2.1.6"
+  }
+ }
+}

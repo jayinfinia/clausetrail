@@ -260,8 +260,8 @@
    "metric": "hit",
    "points": 17.7,
    "ci95": [
-    14.2,
-    21.4
+    14.0,
+    21.5
    ]
   },
   {
@@ -276,8 +276,8 @@
    "metric": "whole_clause",
    "points": 15.4,
    "ci95": [
-    11.8,
-    18.7
+    11.7,
+    19.0
    ]
   },
   {
@@ -308,8 +308,8 @@
    "metric": "whole_clause",
    "points": 6.7,
    "ci95": [
-    4.7,
-    8.5
+    4.8,
+    8.6
    ]
   },
   {
@@ -325,7 +325,7 @@
    "points": 5.6,
    "ci95": [
     4.1,
-    7.1
+    7.2
    ]
   },
   {
@@ -340,8 +340,8 @@
    "metric": "whole_clause",
    "points": 4.6,
    "ci95": [
-    2.7,
-    6.3
+    2.8,
+    6.4
    ]
   },
   {
@@ -357,7 +357,7 @@
    "points": 4.7,
    "ci95": [
     3.1,
-    6.8
+    6.7
    ]
   },
   {
@@ -373,7 +373,7 @@
    "points": 3.2,
    "ci95": [
     1.5,
-    5.3
+    5.1
    ]
   },
   {
@@ -388,7 +388,7 @@
    "metric": "hit",
    "points": 13.0,
    "ci95": [
-    9.6,
+    9.5,
     16.6
    ]
   },
@@ -404,7 +404,7 @@
    "metric": "whole_clause",
    "points": 10.8,
    "ci95": [
-    7.2,
+    7.1,
     14.3
    ]
   },
@@ -421,7 +421,7 @@
    "points": 4.6,
    "ci95": [
     2.6,
-    6.4
+    6.5
    ]
   },
   {
@@ -436,8 +436,8 @@
    "metric": "whole_clause",
    "points": 3.5,
    "ci95": [
-    1.6,
-    5.5
+    1.5,
+    5.6
    ]
   },
   {
@@ -452,8 +452,8 @@
    "metric": "hit",
    "points": 2.7,
    "ci95": [
-    1.2,
-    4.3
+    1.1,
+    4.4
    ]
   },
   {
@@ -468,7 +468,7 @@
    "metric": "whole_clause",
    "points": 1.4,
    "ci95": [
-    -0.2,
+    -0.0,
     2.8
    ]
   },
@@ -485,7 +485,7 @@
    "points": 2.7,
    "ci95": [
     1.3,
-    4.6
+    4.4
    ]
   },
   {
@@ -516,7 +516,7 @@
    "metric": "hit",
    "points": 4.7,
    "ci95": [
-    3.0,
+    2.9,
     6.4
    ]
   },
@@ -532,8 +532,8 @@
    "metric": "whole_clause",
    "points": 4.6,
    "ci95": [
-    3.0,
-    6.3
+    2.9,
+    6.2
    ]
   },
   {
@@ -549,7 +549,7 @@
    "points": 4.1,
    "ci95": [
     2.4,
-    5.8
+    5.7
    ]
   },
   {
@@ -564,8 +564,8 @@
    "metric": "whole_clause",
    "points": 3.1,
    "ci95": [
-    1.4,
-    4.7
+    1.5,
+    4.9
    ]
   },
   {
@@ -612,8 +612,8 @@
    "metric": "hit",
    "points": 2.0,
    "ci95": [
-    1.0,
-    2.9
+    1.1,
+    3.0
    ]
   },
   {
@@ -645,7 +645,7 @@
    "points": -0.9,
    "ci95": [
     -2.7,
-    1.2
+    1.0
    ]
   },
   {
@@ -660,8 +660,8 @@
    "metric": "whole_clause",
    "points": -2.3,
    "ci95": [
-    -4.3,
-    -0.1
+    -4.2,
+    -0.3
    ]
   },
   {
@@ -677,7 +677,7 @@
    "points": 9.7,
    "ci95": [
     5.6,
-    13.9
+    13.8
    ]
   },
   {
@@ -692,8 +692,8 @@
    "metric": "whole_clause",
    "points": 8.4,
    "ci95": [
-    4.6,
-    12.7
+    4.4,
+    12.5
    ]
   }
  ],
@@ -802,20 +802,20 @@
    "hybrid@20000": 82.6
   },
   {
-   "category": "Liquidated Damages",
-   "questions": 14,
-   "frozen_baseline@10000": 64.3,
-   "hybrid@10000": 71.4,
-   "frozen_baseline@20000": 78.6,
-   "hybrid@20000": 100.0
-  },
-  {
    "category": "Joint Ip Ownership",
    "questions": 7,
    "frozen_baseline@10000": 71.4,
    "hybrid@10000": 71.4,
    "frozen_baseline@20000": 71.4,
    "hybrid@20000": 85.7
+  },
+  {
+   "category": "Liquidated Damages",
+   "questions": 14,
+   "frozen_baseline@10000": 64.3,
+   "hybrid@10000": 71.4,
+   "frozen_baseline@20000": 78.6,
+   "hybrid@20000": 100.0
   },
   {
    "category": "No-Solicit Of Customers",
@@ -842,20 +842,20 @@
    "hybrid@20000": 87.5
   },
   {
-   "category": "Warranty Duration",
-   "questions": 10,
-   "frozen_baseline@10000": 70.0,
-   "hybrid@10000": 80.0,
-   "frozen_baseline@20000": 80.0,
-   "hybrid@20000": 80.0
-  },
-  {
    "category": "No-Solicit Of Employees",
    "questions": 10,
    "frozen_baseline@10000": 70.0,
    "hybrid@10000": 80.0,
    "frozen_baseline@20000": 80.0,
    "hybrid@20000": 100.0
+  },
+  {
+   "category": "Warranty Duration",
+   "questions": 10,
+   "frozen_baseline@10000": 70.0,
+   "hybrid@10000": 80.0,
+   "frozen_baseline@20000": 80.0,
+   "hybrid@20000": 80.0
   },
   {
    "category": "Rofr/Rofo/Rofn",
@@ -970,24 +970,8 @@
    "hybrid@20000": 98.8
   },
   {
-   "category": "Parties",
-   "questions": 102,
-   "frozen_baseline@10000": 100.0,
-   "hybrid@10000": 100.0,
-   "frozen_baseline@20000": 100.0,
-   "hybrid@20000": 100.0
-  },
-  {
-   "category": "Expiration Date",
-   "questions": 78,
-   "frozen_baseline@10000": 96.2,
-   "hybrid@10000": 100.0,
-   "frozen_baseline@20000": 96.2,
-   "hybrid@20000": 100.0
-  },
-  {
-   "category": "Termination For Convenience",
-   "questions": 29,
+   "category": "Affiliate License-Licensee",
+   "questions": 12,
    "frozen_baseline@10000": 100.0,
    "hybrid@10000": 100.0,
    "frozen_baseline@20000": 100.0,
@@ -1002,19 +986,11 @@
    "hybrid@20000": 100.0
   },
   {
-   "category": "Affiliate License-Licensee",
-   "questions": 12,
-   "frozen_baseline@10000": 100.0,
+   "category": "Expiration Date",
+   "questions": 78,
+   "frozen_baseline@10000": 96.2,
    "hybrid@10000": 100.0,
-   "frozen_baseline@20000": 100.0,
-   "hybrid@20000": 100.0
-  },
-  {
-   "category": "Uncapped Liability",
-   "questions": 13,
-   "frozen_baseline@10000": 92.3,
-   "hybrid@10000": 100.0,
-   "frozen_baseline@20000": 92.3,
+   "frozen_baseline@20000": 96.2,
    "hybrid@20000": 100.0
   },
   {
@@ -1034,14 +1010,6 @@
    "hybrid@20000": 100.0
   },
   {
-   "category": "Renewal Term",
-   "questions": 26,
-   "frozen_baseline@10000": 100.0,
-   "hybrid@10000": 100.0,
-   "frozen_baseline@20000": 100.0,
-   "hybrid@20000": 100.0
-  },
-  {
    "category": "Notice Period To Terminate Renewal",
    "questions": 16,
    "frozen_baseline@10000": 93.8,
@@ -1050,11 +1018,19 @@
    "hybrid@20000": 100.0
   },
   {
-   "category": "Unlimited/All-You-Can-Eat-License",
-   "questions": 3,
-   "frozen_baseline@10000": 66.7,
+   "category": "Parties",
+   "questions": 102,
+   "frozen_baseline@10000": 100.0,
    "hybrid@10000": 100.0,
-   "frozen_baseline@20000": 66.7,
+   "frozen_baseline@20000": 100.0,
+   "hybrid@20000": 100.0
+  },
+  {
+   "category": "Renewal Term",
+   "questions": 26,
+   "frozen_baseline@10000": 100.0,
+   "hybrid@10000": 100.0,
+   "frozen_baseline@20000": 100.0,
    "hybrid@20000": 100.0
   },
   {
@@ -1064,138 +1040,162 @@
    "hybrid@10000": 100.0,
    "frozen_baseline@20000": 100.0,
    "hybrid@20000": 100.0
+  },
+  {
+   "category": "Termination For Convenience",
+   "questions": 29,
+   "frozen_baseline@10000": 100.0,
+   "hybrid@10000": 100.0,
+   "frozen_baseline@20000": 100.0,
+   "hybrid@20000": 100.0
+  },
+  {
+   "category": "Uncapped Liability",
+   "questions": 13,
+   "frozen_baseline@10000": 92.3,
+   "hybrid@10000": 100.0,
+   "frozen_baseline@20000": 92.3,
+   "hybrid@20000": 100.0
+  },
+  {
+   "category": "Unlimited/All-You-Can-Eat-License",
+   "questions": 3,
+   "frozen_baseline@10000": 66.7,
+   "hybrid@10000": 100.0,
+   "frozen_baseline@20000": 66.7,
+   "hybrid@20000": 100.0
   }
  ],
  "without_near_duplicates_of_dev": {
-  "removed_contracts": 8,
+  "removed_contracts": 7,
   "by_budget": [
    {
     "budget_chars": 3157,
     "system": "frozen_baseline",
     "hit": 57.8,
-    "whole_clause": 54.7,
-    "all_spans": 45.3,
-    "char_recall": 49.0,
+    "whole_clause": 54.5,
+    "all_spans": 45.1,
+    "char_recall": 48.7,
     "char_precision": 4.1,
     "median_chars_sent": 3103.0
    },
    {
     "budget_chars": 3157,
     "system": "hybrid",
-    "hit": 75.6,
+    "hit": 75.7,
     "whole_clause": 69.7,
-    "all_spans": 59.6,
-    "char_recall": 64.6,
+    "all_spans": 59.4,
+    "char_recall": 64.4,
     "char_precision": 6.5,
-    "median_chars_sent": 3151.0
+    "median_chars_sent": 3150.0
    },
    {
     "budget_chars": 3157,
     "system": "lexical",
-    "hit": 71.1,
-    "whole_clause": 65.3,
-    "all_spans": 56.3,
-    "char_recall": 60.4,
+    "hit": 70.9,
+    "whole_clause": 65.1,
+    "all_spans": 55.9,
+    "char_recall": 60.1,
     "char_precision": 5.7,
     "median_chars_sent": 3140.0
    },
    {
     "budget_chars": 5000,
     "system": "frozen_baseline",
-    "hit": 73.6,
+    "hit": 73.7,
     "whole_clause": 70.9,
     "all_spans": 59.0,
-    "char_recall": 64.9,
-    "char_precision": 4.7,
-    "median_chars_sent": 4918.0
+    "char_recall": 64.8,
+    "char_precision": 4.8,
+    "median_chars_sent": 4922.0
    },
    {
     "budget_chars": 5000,
     "system": "hybrid",
-    "hit": 82.4,
+    "hit": 82.5,
     "whole_clause": 77.5,
-    "all_spans": 67.7,
-    "char_recall": 72.9,
-    "char_precision": 5.3,
+    "all_spans": 67.6,
+    "char_recall": 72.8,
+    "char_precision": 5.4,
     "median_chars_sent": 4993.0
    },
    {
     "budget_chars": 5000,
     "system": "lexical",
     "hit": 78.4,
-    "whole_clause": 74.5,
-    "all_spans": 64.2,
-    "char_recall": 69.0,
+    "whole_clause": 74.4,
+    "all_spans": 64.0,
+    "char_recall": 68.8,
     "char_precision": 4.9,
-    "median_chars_sent": 4978.0
+    "median_chars_sent": 4979.0
    },
    {
     "budget_chars": 10000,
     "system": "frozen_baseline",
-    "hit": 83.9,
-    "whole_clause": 81.2,
-    "all_spans": 70.5,
-    "char_recall": 76.5,
+    "hit": 83.8,
+    "whole_clause": 81.0,
+    "all_spans": 70.4,
+    "char_recall": 76.2,
     "char_precision": 3.5,
-    "median_chars_sent": 9580.5
+    "median_chars_sent": 9586.0
    },
    {
     "budget_chars": 10000,
     "system": "hybrid",
-    "hit": 89.3,
+    "hit": 89.4,
     "whole_clause": 85.7,
-    "all_spans": 77.4,
-    "char_recall": 81.8,
+    "all_spans": 77.5,
+    "char_recall": 81.7,
     "char_precision": 3.5,
-    "median_chars_sent": 9991.5
+    "median_chars_sent": 9992.0
    },
    {
     "budget_chars": 10000,
     "system": "lexical",
-    "hit": 86.7,
-    "whole_clause": 82.6,
-    "all_spans": 73.2,
-    "char_recall": 78.5,
+    "hit": 86.6,
+    "whole_clause": 82.4,
+    "all_spans": 73.0,
+    "char_recall": 78.3,
     "char_precision": 3.3,
-    "median_chars_sent": 9973.0
+    "median_chars_sent": 9974.0
    },
    {
     "budget_chars": 20000,
     "system": "frozen_baseline",
     "hit": 90.2,
-    "whole_clause": 87.9,
-    "all_spans": 79.0,
-    "char_recall": 84.0,
+    "whole_clause": 87.8,
+    "all_spans": 78.8,
+    "char_recall": 83.8,
     "char_precision": 2.6,
-    "median_chars_sent": 17717.5
+    "median_chars_sent": 17731.0
    },
    {
     "budget_chars": 20000,
     "system": "hybrid",
     "hit": 94.9,
-    "whole_clause": 90.9,
-    "all_spans": 85.4,
-    "char_recall": 89.0,
+    "whole_clause": 90.8,
+    "all_spans": 85.3,
+    "char_recall": 88.9,
     "char_precision": 2.3,
-    "median_chars_sent": 19980.0
+    "median_chars_sent": 19981.0
    },
    {
     "budget_chars": 20000,
     "system": "lexical",
     "hit": 93.0,
-    "whole_clause": 89.9,
-    "all_spans": 82.8,
-    "char_recall": 87.2,
+    "whole_clause": 89.7,
+    "all_spans": 82.7,
+    "char_recall": 87.0,
     "char_precision": 2.2,
-    "median_chars_sent": 19950.0
+    "median_chars_sent": 19952.0
    }
   ]
  },
  "environment": {
-  "command": "python -m benchmarks.retrieval --cuad .local/cuad/data --split test --workers 2",
-  "commit": "7949a323b48460624eee9f5487b6c4571b60f7b3",
+  "command": "python -m benchmarks.retrieval --cuad .local/cuad/data --split test",
+  "commit": "4c1d82fd5fcc7442536f693033309a813d395415",
   "uncommitted_changes": false,
-  "measured_at": "2026-12-23T20:19:47+00:00",
+  "measured_at": "2026-12-24T02:06:35+00:00",
   "python": "3.13.18",
   "os": "Linux-6.18.44-fc-v5705-x86_64-with-glibc2.39",
   "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",

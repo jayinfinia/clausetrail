@@ -43,7 +43,7 @@ ignore_missing_imports = true
 # Functions without annotations are checked only at their edges. Add check_untyped_defs once more code is annotated.
 
 [[tool.mypy.overrides]]
-module = "backend.services.retrieval"
+module = ["backend.services.retrieval", "benchmarks.frozen.retrieval_e6938db"]
 disable_error_code = ["var-annotated"]
 
 [[tool.mypy.overrides]]

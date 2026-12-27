@@ -47,6 +47,56 @@ class IndexTests(unittest.TestCase):
         self.assertEqual({h['agreement_id'] for h in retrieval.retrieve('notice period', [a, b])[0]}, {'a', 'b'})
 
 
+def contract(rid, party, law, **extra):
+    """A long agreement whose governing-law clause sits far from the opening that names the party."""
+    return record(rid, 'SUPPLY AGREEMENT', f'This Agreement is made between Northwind Labs, Inc. and {party} on May 1, 2020.', *FILLER[:60], f'Governing law. The law of {law} governs.', *FILLER[60:120], filename=f'{rid}.txt', **extra)
+
+
+class NamedPartyTests(unittest.TestCase):
+    def setUp(self):
+        retrieval.clear_cache()
+        names = ['Antares Pharma, Inc.', 'Burger Barn Corporation', 'Dialog Metals Ltd.', 'iPayment Group LLC'] + [f'Vendor{chr(97 + i)}x Trading Co.' for i in range(26)]
+        self.records = [contract(f'r{i}', n, f'State{i}') for i, n in enumerate(names)]
+
+    def share(self, question, *wanted):
+        hits = retrieval.retrieve(question, self.records, budget=8000, dense=False)[0]
+        return sum(len(h['text']) for h in hits if h['agreement_id'] in wanted) / sum(len(h['text']) for h in hits), hits
+
+    def test_party_names_come_from_the_opening_without_suffixes(self):
+        found = retrieval.party_names([{'text': 'Agreement dated May 1, 2020 between Antares Pharma, Inc. ("Antares") and AMAG'}, {'text': 'PHARMACEUTICALS, INC., a corporation'}])
+        self.assertIn(('antares', 'pharma'), found); self.assertIn(('amag', 'pharmaceuticals'), found)
+
+    def test_a_named_agreement_gets_most_of_the_budget_and_its_clause_is_found(self):
+        for question in ('What law governs the contract with Antares Pharma?', 'what law governs the antares contract'):
+            share, hits = self.share(question, 'r0')
+            self.assertGreater(share, .7); self.assertTrue(any('State0 governs' in h['text'] for h in hits))
+            self.assertGreater(len({h['agreement_id'] for h in hits}), 1)  # others stay visible for comparison
+
+    def test_two_named_agreements_share_the_budget(self):
+        share, hits = self.share('Compare governing law for Antares Pharma and Burger Barn', 'r0', 'r1')
+        self.assertGreater(share, .7)
+        for i in (0, 1): self.assertTrue(any(f'State{i} governs' in h['text'] for h in hits))
+
+    def test_the_workspace_owner_found_everywhere_names_nothing(self):
+        q = 'What law governs contracts of Northwind Labs?'; indexes = [retrieval.document_index(r) for r in self.records]
+        self.assertEqual(retrieval.named_parties(q, indexes), set())
+        self.assertEqual(retrieval.named_parties('What law governs Northwind Labs and Dialog Metals?', indexes), {2})
+
+    def test_contract_words_captured_with_a_company_are_not_its_name(self):
+        self.records[3].blocks[0]['text'] = 'BRANDING AGREEMENT This Second Amendment Corp. Licensor Company'
+        indexes = [retrieval.document_index(r) for r in self.records]
+        for q in ('Can the licensor end this agreement?', 'What does this second amendment change?'): self.assertEqual(retrieval.named_parties(q, indexes), set())
+
+    def test_only_records_in_scope_can_be_named(self):
+        hits = retrieval.retrieve('governing law for Antares Pharma', self.records[1:], budget=8000, dense=False)[0]
+        self.assertNotIn('r0', {h['agreement_id'] for h in hits})
+
+    def test_a_large_collection_is_indexed_once(self):
+        many = [record(f'm{i}', f'Agreement {i} about item {i}') for i in range(400)]
+        retrieval.retrieve('item 7', many, dense=False)
+        with patch.object(retrieval, 'DocumentIndex', side_effect=AssertionError('index rebuilt')): retrieval.retrieve('item 9', many, dense=False)
+
+
 class SelectionTests(unittest.TestCase):
     def test_budget_offsets_and_no_repeated_text(self):
         long = ' '.join(FILLER[:60]); r = record('a', long, *FILLER[60:], 'Audit rights: licensor may audit the books once a year.')

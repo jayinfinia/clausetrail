@@ -20,6 +20,10 @@ for s in dev test; do for v in int8 fp32; do python -m eval.passages $C $M --spl
 | `retrieval_test.json` | `python -m benchmarks.retrieval $C --split test` | The same on the 102 held-out contracts |
 | `retrieval_test_fp32.json` | add `--variant fp32` | The same with the unquantized embedding model |
 | `latency.json` | `python -m benchmarks.latency $C $M --trials 3` | One question at a time, each system alone in its own process |
+| `collection_dev.json` | `python -m benchmarks.collection $C $M --split dev --sample 1 --sizes 1 10 25 102 408 --name collection_dev` | One question over many contracts, naming a party. Used for choosing settings |
+| `collection_test.json`, `collection_test_short.json` | `python -m benchmarks.collection $C $M --split test --name collection_test`, then with `--short` and `--name collection_test_short` | The same on held-out contracts, with the full name or its first word only |
+| `collection_test_510.json` | `python -m benchmarks.collection $C $M --split test --extra dev --sample 2 --sizes 510 --name collection_test_510` | Held-out questions, with the dev contracts added as contracts to search |
+| `collection_latency.json` | `python -m benchmarks.collection_latency $C $M --questions 41` | Time per question and index memory at 10, 102 and 510 contracts |
 | `load.json` | `python -m benchmarks.load $C $M --baseline .local/baseline` | The running HTTP app at 1, 4 and 16 clients |
 | `unsupported_dev.json`, `unsupported_test.json` | `python -m benchmarks.unsupported $C --split dev` or `test` | How often corrupted claims, and true ones, are stopped by the checks that need no model |
 | `unsupported_model_claims.json` | add `--model-claims answers_hybrid.jsonl` (the log that `benchmarks.answers` writes) | Whether the newer checks stop claims a real model wrote |
@@ -52,6 +56,8 @@ CI runs `python -m benchmarks.regression $C $M` on every push, in about a minute
 
 - CUAD asks the same 41 questions of every contract, in dev and in test. The test contracts are held out, but the question wording is not. The product's synonym list and window settings may be better suited to these 41 questions than to free-form ones.
 - The original author had already looked at test results while developing the frozen version. The new settings were chosen on dev and committed (ed0744f) before the test split was measured.
-- 8 of the 102 test contracts share more than 20% of their 8-word runs with a dev contract. Results without them are in `retrieval_test.json` and differ by at most about half a point.
+- 7 of the 102 test contracts share more than 20% of their 8-word runs with a dev contract. Results without them are in `retrieval_test.json` and differ by at most about half a point.
 - Timings come from one shared 4-core cloud machine. The load generator runs on the same machine as the server, so real throughput may differ.
+- The collection benchmark names a party exactly as a lawyer annotated it, without the legal suffix. Misspelled names, nicknames and people are not tested. 5 of the 102 test contracts have no company-like party and are left out.
+- The retriever reads company names with a pattern built around legal suffixes, and the benchmark picks its names with a similar one, so the two favor each other. A party without such a suffix is found less often.
 - Nothing here measures whether an answer is correct, until the end-to-end answers are graded.

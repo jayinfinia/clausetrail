@@ -47,3 +47,19 @@ Most of this code, including the December 2026 retrieval, benchmark and load-tes
 | Cloud infrastructure | 5, 4, 12 |
 
 ClauseTrail does not support embedded, firmware, electrical, hardware, FPGA, automotive, battery, robotics or quantitative roles. Use other projects for those.
+
+## Goals, not results yet
+
+**Do not put these on a resume.** They show where the project is heading. Each blank gets a number only after it is measured and has a VERIFIED row in CLAIMS.md. The bullet then moves into the bank with the real number, even if that number is disappointing. If a goal is missed, its bullet is rewritten to say what happened or dropped.
+
+The brief set one numeric target for ClauseTrail: p95 latency down 30% without losing more than one point of retrieval. Bullet 4 already meets it on repeat questions (down 64%, and hit rate went up). The first question on a document is still 12.5% slower. The brief gave no number for the goals below, so their blanks are left open instead of guessed.
+
+| Goal | Bullet it could become | Measured today | What is missing |
+|---|---|---|---|
+| G1 | Measured how often the tool's answers are right by grading [N] of them by hand on contracts it was never tuned on: [__%] were correct. | Nothing. 100 answers are written and none are graded [11] | You grade the answer sheet (exercise 8) |
+| G2 | Raised the share of correct answers from [__%] to [__%] on the same questions by adding embedding search. | Not shown. Only search is known to be better [12] | Run the previous version on the same 100 questions with a local model, then grade both. It may show no gain |
+| G3 | Added a second check that catches [__%] of AI claims whose quote is real but whose meaning was changed, while rejecting [__%] of true ones. | Without a model, changed meaning such as an added "not" is caught 0% of the time. The model's check is unmeasured [U4] | Run the misstated claims through the check with a local model |
+| G4 | Raised the share of contracts found for questions such as "which contracts have a non-compete?" from 26.6% to [__%] across 102 contracts, at [budget] characters of text. | 26.6% at a 20,000-character budget | A search mode for questions that name no company, measured on held-out contracts with its own text budget stated |
+| G5 | Raised the share of answerable questions the tool answers from 72% to [__%] while it still declined [__%] of questions the contract does not cover. | 36 of 50 answered and 44 of 50 declined, at a 20,000-character budget [10] | Tune the prompt or model on dev contracts, then rerun on held-out ones |
+| G6 | Cut p95 time to a full answer on a laptop from 67.7 to [__] seconds with no loss in [answer quality measure]. | Median 35.4 s, p95 67.7 s on an Apple M4 Pro | Find which model step takes the time, change it, and rerun. Needs G1 first, to show quality held |
+| G7 | Tested the tool with [N] people on their own agreements and questions, and [what changed as a result]. | Nothing. All testing used public contracts | Real users and agreements they are allowed to share |

@@ -13,7 +13,7 @@ Most of this code, including the December 2026 retrieval, benchmark and load-tes
 | 7, 8 | 5 |
 | 9, 10 | 6 |
 | 11, 12 | 7 |
-| 13, 14 | 9 |
+| 13, 14, 15 | 9 |
 
 ## Bank
 
@@ -31,6 +31,7 @@ Most of this code, including the December 2026 retrieval, benchmark and load-tes
 12. Built an import pipeline for PDF, scanned, Word and Excel agreements with a leased job queue, retries and paragraph-level citations, tested in CI on SQLite and PostgreSQL.
 13. Found that search failed across many contracts although it worked on one, then made it recognize the company a question names, raising the rate at which the right clause reached the model from 22.2% to 88.5% when searching 102 held-out contracts at once, at the same 20,000-character budget. [S1]
 14. Cut p95 search time over 510 contracts from 8.2 to 0.6 seconds by finding a cache that was too small for the collection, and halved index memory with compact arrays. [S4]
+15. Added a mode that checks every contract in a collection for a clause and shows a reviewer the closest passages of each, finding the clause in 55.9% of the contracts that have it, against 26.6% for normal search, across 102 held-out contracts. It shows about 172,000 characters in total, against 20,000 for normal search. [S5]
 
 ## Three-bullet sets
 
@@ -59,7 +60,6 @@ The brief set one numeric target for ClauseTrail: p95 latency down 30% without l
 | G1 | Measured how often the tool's answers are right by grading [N] of them by hand on contracts it was never tuned on: [__%] were correct. | Nothing. 100 answers are written and none are graded [11] | You grade the answer sheet (exercise 8) |
 | G2 | Raised the share of correct answers from [__%] to [__%] on the same questions by adding embedding search. | Not shown. Only search is known to be better [12] | Run the previous version on the same 100 questions with a local model, then grade both. It may show no gain |
 | G3 | Added a second check that catches [__%] of AI claims whose quote is real but whose meaning was changed, while rejecting [__%] of true ones. | Without a model, changed meaning such as an added "not" is caught 0% of the time. The model's check is unmeasured [U4] | Run the misstated claims through the check with a local model |
-| G4 | Raised the share of contracts found for questions such as "which contracts have a non-compete?" from 26.6% to [__%] across 102 contracts, at [budget] characters of text. | 26.6% at a 20,000-character budget | A search mode for questions that name no company, measured on held-out contracts with its own text budget stated |
-| G5 | Raised the share of answerable questions the tool answers from 72% to [__%] while it still declined [__%] of questions the contract does not cover. | 36 of 50 answered and 44 of 50 declined, at a 20,000-character budget [10] | Tune the prompt or model on dev contracts, then rerun on held-out ones |
-| G6 | Cut p95 time to a full answer on a laptop from 67.7 to [__] seconds with no loss in [answer quality measure]. | Median 35.4 s, p95 67.7 s on an Apple M4 Pro | Find which model step takes the time, change it, and rerun. Needs G1 first, to show quality held |
-| G7 | Tested the tool with [N] people on their own agreements and questions, and [what changed as a result]. | Nothing. All testing used public contracts | Real users and agreements they are allowed to share |
+| G4 | Raised the share of answerable questions the tool answers from 72% to [__%] while it still declined [__%] of questions the contract does not cover. | 36 of 50 answered and 44 of 50 declined, at a 20,000-character budget [10] | Tune the prompt or model on dev contracts, then rerun on held-out ones |
+| G5 | Cut p95 time to a full answer on a laptop from 67.7 to [__] seconds with no loss in [answer quality measure]. | Median 35.4 s, p95 67.7 s on an Apple M4 Pro | Find which model step takes the time, change it, and rerun. Needs G1 first, to show quality held |
+| G6 | Tested the tool with [N] people on their own agreements and questions, and [what changed as a result]. | Nothing. All testing used public contracts | Real users and agreements they are allowed to share |

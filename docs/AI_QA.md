@@ -33,6 +33,7 @@ The installed model name must match QA_MODEL. The model service has no host port
 - File name, page/paragraph/cell location, version, review revision and the exact quoted text.
 - Original context with the supporting span highlighted and an authenticated source download.
 - Reviewed-record citations for exact counts and date reports; these are clearly distinguished from document quotations.
+- A "Check each agreement" mode that shows the closest passages of every agreement without a model. It never says that an agreement has or lacks a clause.
 - Review state, retrieval coverage, conflicting evidence and partial-answer warnings.
 - Explicit insufficient-evidence responses when claims cannot pass the checks.
 

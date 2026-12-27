@@ -130,6 +130,7 @@ RRF_K=5             # reciprocal rank fusion constant, chosen on CUAD dev
 FEW_DOCUMENTS=5     # up to this many matched documents each get a reserved opening and a wide share
 EXPAND=(1,)         # also take the window after a match: small windows alone clip long clauses
 NAMED_SHARE=.85     # of the budget, for agreements the question names, when others are in scope too
+SURVEY_MATCHES=3    # passages per agreement when every agreement is checked
 MAX_PASSAGE=1800    # merged passages stay short enough to check at a glance and to quote in full
 
 def best_first(scores):
@@ -140,7 +141,9 @@ def fuse(lexical,dense):
     """Reciprocal rank fusion: only the two rankings are combined, so their score scales never need calibrating."""
     total=[0.0]*len(lexical)
     for scores in (lexical,dense):
-        for rank,i in enumerate(best_first(scores)):total[i]+=1/(RRF_K+rank)
+        for rank,i in enumerate(best_first(scores)):
+            if scores is lexical and not scores[i]:break  # no shared word is no evidence, whatever the position
+            total[i]+=1/(RRF_K+rank)
     return total
 
 def fill(picked,rounds,indexes,limit,per_doc_limit,lead_chars,expand_by):
@@ -168,6 +171,39 @@ def fill(picked,rounds,indexes,limit,per_doc_limit,lead_chars,expand_by):
         for n in list(count):
             for i in opening(n):
                 if count[n]<share and picked.add(n,i):count[n]+=1
+
+def evidence(records,picked):
+    """The chosen passages with the source identity that answers cite and recheck."""
+    out=[]
+    for n,block_id,locator,start,text in picked.passages():
+        r=records[n]
+        out.append({'agreement_id':r.id,'filename':r.filename,'block_id':block_id,'locator':locator,'text':text,'start':start,'end':start+len(text),'version':r.source_version,'digest':r.digest,'revision':r.revision,'executed':r.executed,'parent_id':r.parent_id,'reviewed_facts':r.approved,'source_id':f'S{len(out)+1}'})
+    return out
+
+def survey(question,records,matches=SURVEY_MATCHES,dense=None):
+    """The closest passages of every agreement, for questions about all of them ("which contracts have a non-compete?").
+
+    One budget cannot hold a passage from each of a hundred contracts, so there is none here: the text grows with the
+    collection and is meant for a person to read, not for one model prompt. Agreements come best match first. An
+    agreement without the clause still shows its closest text, so being listed proves nothing."""
+    indexes=[document_index(r) for r in records]; lexical=lexical_scores(set(terms(question)),indexes)
+    similarity=embeddings.similarities(question,indexes) if dense is not False else None
+    groups=[]; at=0
+    for n,(index,scores) in enumerate(zip(indexes,lexical)):
+        size=len(index.passages)
+        if not size:continue
+        close=similarity[at:at+size] if similarity is not None else None; at+=size
+        ranked=best_first(fuse(scores,close) if close is not None else scores)
+        if close is None and not scores[ranked[0]]:continue  # no word in common with the question
+        picked=Selection(indexes,math.inf)
+        for i in ranked[:matches]:
+            for j in (i,*(i+k for k in EXPAND)):
+                if j<size and index.passages[j][0]==index.passages[i][0]:picked.add(n,j)
+        groups.append((scores[best_first(scores)[0]],max(close) if close is not None else 0,evidence(records,picked)))
+    order=best_first(fuse([g[0] for g in groups],[g[1] for g in groups]) if similarity is not None else [g[0] for g in groups])
+    found=[groups[i][2] for i in order]
+    return found,{'passages_total':sum(len(ix.passages) for ix in indexes),'passages_sent':sum(map(len,found)),'documents_total':len(records),'documents_sent':len(found),
+                  'truncated':True,'characters_sent':sum(len(p['text']) for g in found for p in g),'strategy':'closest passages of each agreement'}
 
 def retrieve(question,records,limit=120,budget=20000,per_doc_limit=None,lead_chars=1500,dense=None,expand_by=EXPAND):
     """Choose passages for a question within a character budget.
@@ -220,10 +256,7 @@ def retrieve(question,records,limit=120,budget=20000,per_doc_limit=None,lead_cha
             if m is None:continue
             for i,p in enumerate(indexes[m].passages):
                 if p[0]==str(fact.get('evidence')):picked.add(m,i)
-    selected=[]
-    for n,block_id,locator,start,text in picked.passages():
-        r=records[n]
-        selected.append({'agreement_id':r.id,'filename':r.filename,'block_id':block_id,'locator':locator,'text':text,'start':start,'end':start+len(text),'version':r.source_version,'digest':r.digest,'revision':r.revision,'executed':r.executed,'parent_id':r.parent_id,'reviewed_facts':r.approved,'source_id':f'S{len(selected)+1}'})
+    selected=evidence(records,picked)
     return selected,{'passages_total':len(windows),'passages_sent':len(picked),'documents_total':len(records),'documents_sent':len(picked.documents()),'truncated':len(picked)<len(windows),
                      'characters_sent':picked.used,'character_budget':budget,'strategy':'complete source context' if complete else 'ranked passages (lexical and embedding)' if similarity is not None else 'ranked passages'}
 

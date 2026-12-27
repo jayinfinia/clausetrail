@@ -23,6 +23,7 @@ for s in dev test; do for v in int8 fp32; do python -m eval.passages $C $M --spl
 | `collection_dev.json` | `python -m benchmarks.collection $C $M --split dev --sample 1 --sizes 1 10 25 102 408 --name collection_dev` | One question over many contracts, naming a party. Used for choosing settings |
 | `collection_test.json`, `collection_test_short.json` | `python -m benchmarks.collection $C $M --split test --name collection_test`, then with `--short` and `--name collection_test_short` | The same on held-out contracts, with the full name or its first word only |
 | `collection_test_510.json` | `python -m benchmarks.collection $C $M --split test --extra dev --sample 2 --sizes 510 --name collection_test_510` | Held-out questions, with the dev contracts added as contracts to search |
+| `survey_dev.json`, `survey_test.json` | `python -m benchmarks.survey $C $M --split dev` or `test` | Questions that name nobody, over 102 contracts, with the closest passages of each. Systems do not share a budget, and the total text is reported |
 | `collection_latency.json` | `python -m benchmarks.collection_latency $C $M --questions 41` | Time per question and index memory at 10, 102 and 510 contracts |
 | `load.json` | `python -m benchmarks.load $C $M --baseline .local/baseline` | The running HTTP app at 1, 4 and 16 clients |
 | `unsupported_dev.json`, `unsupported_test.json` | `python -m benchmarks.unsupported $C --split dev` or `test` | How often corrupted claims, and true ones, are stopped by the checks that need no model |

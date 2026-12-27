@@ -39,7 +39,7 @@ So the honest description is: at an equal small budget, tuning was worth about 1
 | Document-level splits | Present | Added a near-duplicate check and contract-level intervals |
 | Inference caching | Missing | Index and vector caches keyed by content |
 | Quantization | Missing | int8 against fp32 measured |
-| Search across many contracts | Present, never measured. 22.2% hit rate over 102 contracts at 20,000 characters | Focuses on the contract the question names. 88.7% |
+| Search across many contracts | Present, never measured. 22.2% hit rate over 102 contracts at 20,000 characters | Focuses on the contract the question names. 88.5% |
 | Performance monitoring | Missing | `/api/metrics` |
 | Load and latency benchmarks | Missing | Added |
 | Answer correctness | Missing. Only "cites the annotated clause" existed | 100-question run done and grading sheet written. **Not graded yet** |

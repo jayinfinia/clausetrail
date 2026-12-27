@@ -131,4 +131,4 @@ Do these on a branch, by hand. Predict the result in writing before each run.
 6. **Attack the quote check.** Write ten altered quotes that you think will pass. Turn any that do into tests.
 7. **Kill a worker.** Stop the worker in the middle of an import, and predict and then watch the recovery.
 8. **Grade answers.** Run `benchmarks.answers` and grade at least 100 rows yourself. This is the project's most important missing number, and a person has to produce it.
-9. **Ask about everyone.** Questions that name nobody still find the clause in only 27% of the contracts that have it, across 102. Design something better, measure it on dev with `benchmarks.collection`, and say what it costs.
+9. **Improve the order of the list.** In "Check each agreement", the first half of the list holds 69% of the contracts with the clause. Change how `survey()` orders agreements, measure it on dev with `benchmarks.survey`, and explain why random order would score 50%.

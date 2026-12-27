@@ -5,7 +5,7 @@ from backend.domain import framework as fw
 from backend.domain.framework import ORGANIZATION
 from backend.services import qa_provider
 from backend.services.quotes import check_literals, exact_quote, numbers, replaced_amount  # noqa: F401 (exact_quote and numbers are used by eval/tests)
-from backend.services.retrieval import retrieve
+from backend.services.retrieval import retrieve, survey
 from backend.services.queries import answer as database_answer, is_deadline_report
 
 class EvidenceRef(BaseModel):
@@ -395,8 +395,18 @@ def support_verdict(question,c,by_id,others=()):
     if len(verdicts)!=1:return Verdict(claim_index=0,check='',supported=False,answers_question=False)  # missing or ambiguous: fail closed
     return verdicts[0]
 
+def each_agreement(question,records):
+    """Closest passages of every agreement, without a model. It never says whether an agreement has the clause."""
+    groups,coverage=survey(question,records); citations=[]
+    for group in groups:
+        for s in group:citations.append({**{k:v for k,v in s.items() if k!='reviewed_facts'},'id':f'C{len(citations)+1}','kind':'document','reviewed':s['executed']})
+    return {'status':'evidence_only' if citations else 'insufficient_evidence','citations':citations,'retrieval':coverage,'mode':'each agreement checked',
+            'answer':f'The closest passages from {len(groups)} of {len(records)} agreements are shown below, best match first.' if citations else 'No agreement you can see shares wording with that question.',
+            'warnings':['Passages to check, not findings. An agreement without the clause still shows its closest text, and a clause can be missed.']}
+
 def ask(question,records,mode='auto',today=None):
     base={'rows':[],'citations':[],'claims':[],'status':'answered','warnings':[],'model':None}
+    if mode=='each':return {**base,**each_agreement(question,records)}
     if structured_intent(question):
         result=database_answer(question,records,today=today)
         # Preserve original-document citations and add record provenance for exact arithmetic/counting.

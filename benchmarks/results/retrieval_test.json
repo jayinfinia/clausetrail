@@ -34,7 +34,7 @@
    "all_spans": 59.2,
    "char_recall": 64.3,
    "char_precision": 6.6,
-   "median_chars_sent": 3151.0
+   "median_chars_sent": 3150.0
   },
   {
    "budget_chars": 3157,
@@ -92,7 +92,7 @@
    "hit": 82.4,
    "whole_clause": 77.5,
    "all_spans": 67.6,
-   "char_recall": 72.6,
+   "char_recall": 72.5,
    "char_precision": 5.4,
    "median_chars_sent": 4993.0
   },
@@ -149,9 +149,9 @@
   {
    "budget_chars": 10000,
    "system": "hybrid",
-   "hit": 89.3,
+   "hit": 89.4,
    "whole_clause": 85.5,
-   "all_spans": 77.4,
+   "all_spans": 77.3,
    "char_recall": 81.6,
    "char_precision": 3.6,
    "median_chars_sent": 9992.0
@@ -322,9 +322,9 @@
     10000
    ],
    "metric": "hit",
-   "points": 5.6,
+   "points": 5.7,
    "ci95": [
-    4.1,
+    4.2,
     7.2
    ]
   },
@@ -338,10 +338,10 @@
     10000
    ],
    "metric": "whole_clause",
-   "points": 4.6,
+   "points": 4.7,
    "ci95": [
     2.8,
-    6.4
+    6.5
    ]
   },
   {
@@ -578,10 +578,10 @@
     10000
    ],
    "metric": "hit",
-   "points": 2.9,
+   "points": 3.0,
    "ci95": [
-    1.5,
-    4.3
+    1.6,
+    4.4
    ]
   },
   {
@@ -594,10 +594,10 @@
     10000
    ],
    "metric": "whole_clause",
-   "points": 3.2,
+   "points": 3.3,
    "ci95": [
-    1.9,
-    4.5
+    2.0,
+    4.6
    ]
   },
   {
@@ -642,10 +642,10 @@
     20000
    ],
    "metric": "hit",
-   "points": -0.9,
+   "points": -0.8,
    "ci95": [
-    -2.7,
-    1.0
+    -2.6,
+    1.1
    ]
   },
   {
@@ -658,7 +658,7 @@
     20000
    ],
    "metric": "whole_clause",
-   "points": -2.3,
+   "points": -2.2,
    "ci95": [
     -4.2,
     -0.3
@@ -729,19 +729,19 @@
    "recall@10": 49.0
   },
   "hybrid": {
-   "mrr": 50.0,
-   "hit@1": 39.1,
+   "mrr": 49.9,
+   "hit@1": 39.2,
    "hit@3": 55.7,
-   "hit@5": 61.7,
+   "hit@5": 61.5,
    "hit@10": 68.2,
-   "precision@1": 39.1,
+   "precision@1": 39.2,
    "precision@3": 24.7,
-   "precision@5": 18.4,
+   "precision@5": 18.3,
    "precision@10": 11.5,
    "recall@1": 22.2,
    "recall@3": 38.1,
-   "recall@5": 45.3,
-   "recall@10": 53.2
+   "recall@5": 45.0,
+   "recall@10": 53.1
   }
  },
  "by_category": [
@@ -754,20 +754,20 @@
    "hybrid@20000": 70.6
   },
   {
-   "category": "Revenue/Profit Sharing",
-   "questions": 35,
-   "frozen_baseline@10000": 28.6,
-   "hybrid@10000": 54.3,
-   "frozen_baseline@20000": 60.0,
-   "hybrid@20000": 85.7
-  },
-  {
    "category": "Non-Disparagement",
    "questions": 7,
    "frozen_baseline@10000": 57.1,
    "hybrid@10000": 57.1,
    "frozen_baseline@20000": 57.1,
    "hybrid@20000": 100.0
+  },
+  {
+   "category": "Revenue/Profit Sharing",
+   "questions": 35,
+   "frozen_baseline@10000": 28.6,
+   "hybrid@10000": 57.1,
+   "frozen_baseline@20000": 60.0,
+   "hybrid@20000": 85.7
   },
   {
    "category": "Covenant Not To Sue",
@@ -1115,7 +1115,7 @@
     "hit": 82.5,
     "whole_clause": 77.5,
     "all_spans": 67.6,
-    "char_recall": 72.8,
+    "char_recall": 72.7,
     "char_precision": 5.4,
     "median_chars_sent": 4993.0
    },
@@ -1142,9 +1142,9 @@
    {
     "budget_chars": 10000,
     "system": "hybrid",
-    "hit": 89.4,
-    "whole_clause": 85.7,
-    "all_spans": 77.5,
+    "hit": 89.5,
+    "whole_clause": 85.8,
+    "all_spans": 77.3,
     "char_recall": 81.7,
     "char_precision": 3.5,
     "median_chars_sent": 9992.0
@@ -1177,7 +1177,7 @@
     "all_spans": 85.3,
     "char_recall": 88.9,
     "char_precision": 2.3,
-    "median_chars_sent": 19981.0
+    "median_chars_sent": 19980.0
    },
    {
     "budget_chars": 20000,
@@ -1193,9 +1193,9 @@
  },
  "environment": {
   "command": "python -m benchmarks.retrieval --cuad .local/cuad/data --split test",
-  "commit": "4c1d82fd5fcc7442536f693033309a813d395415",
+  "commit": "91b26eb0ce28c84ce0ee5eb06f9ceee757c46edc",
   "uncommitted_changes": false,
-  "measured_at": "2026-12-24T02:06:35+00:00",
+  "measured_at": "2026-12-24T02:56:30+00:00",
   "python": "3.13.18",
   "os": "Linux-6.18.44-fc-v5705-x86_64-with-glibc2.39",
   "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",

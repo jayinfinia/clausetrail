@@ -40,21 +40,24 @@ Held-out contracts, 20,000-character budget for the whole collection. The questi
 
 | # | Claim | Status | Evidence | Code and tests |
 |---|---|---|---|---|
-| S1 | With 102 contracts searched at once, hit rate rose from 22.2% to 88.7% (+66.5 points, interval 61.3 to 71.9) on 1,213 questions that give the company name | VERIFIED. Names came from the lawyers' annotations, so real questions may be harder | `benchmarks/results/collection_test.json` | `named_parties()` and `fill()` in `backend/services/retrieval.py`, `NamedPartyTests` |
-| S2 | With only the first word of the name, in lower case: 30.4% to 79.6% (+49.2, interval 43.2 to 54.5) | VERIFIED | `collection_test_short.json` | same |
+| S1 | With 102 contracts searched at once, hit rate rose from 22.2% to 88.5% (+66.4 points, interval 61.2 to 71.7) on 1,213 questions that give the company name | VERIFIED. Names came from the lawyers' annotations, so real questions may be harder | `benchmarks/results/collection_test.json` | `named_parties()` and `fill()` in `backend/services/retrieval.py`, `NamedPartyTests` |
+| S2 | With only the first word of the name, in lower case: 30.4% to 79.5% (+49.1, interval 43.1 to 54.4) | VERIFIED | `collection_test_short.json` | same |
 | S3 | With 510 contracts searched: 16.5% to 87.1% (+70.6, interval 63.9 to 77.8) on 194 questions. 408 of the 510 are dev contracts, searched but never asked about | VERIFIED | `collection_test_510.json` | same |
 | S4 | With 510 contracts, p95 retrieval time per question fell from 8.2 s to 0.6 s, and index memory from 307 to 161 MB | VERIFIED, 40 questions per system | `collection_latency.json` | `CACHE_DOCUMENTS`, `DocumentIndex` |
+| S5 | "Check each agreement" shows the annotated clause for 55.9% of the contracts that have it, over 102 held-out contracts and questions that name nobody. Normal search shows it for 26.6% (+29.3, interval 26.0 to 32.7) | VERIFIED. **Not the same budget:** about 172,000 characters for a person to read, against 20,000 for a model | `survey_test.json` | `survey()` in `backend/services/retrieval.py`, `SurveyTests` |
 
 - **The slow and weak starting point was ours.** Every earlier number searched one contract at a time, so this failure had not been noticed. The 8.2 s came from a 256-document cache limit added on 2026-12-23. Never quote S1 to S4 without saying that the question names the party.
-- **It is still worse than choosing the contract first.** The same questions reach 95.4% when only the right contract is searched, against 88.7% for 102.
-- **Questions that name nobody did not improve.** "Which contracts say this?" over 102 contracts finds the clause in 26.6% of the contracts that have it, before and after. 20,000 characters cannot hold them all.
+- **It is still worse than choosing the contract first.** The same questions reach 95.1% when only the right contract is searched, against 88.5% for 102.
+- **Embeddings are not a proven gain here.** Over 102 contracts, hybrid beats keyword only by 1.4 points, interval -0.1 to 2.9.
+- **Normal search did not improve for questions that name nobody** (26.6% before and after). 20,000 characters cannot hold a useful passage from each of 102 contracts, so S5 is a separate mode without a model.
+- **S5 still misses 44%, and its order is weak.** The first half of the list holds 69.4% of the contracts with the clause, where a random order would hold 50%. It cannot tell anyone that a contract lacks a clause.
 
 ## Results that must be told with the good ones
 
 - **First question on a document is slower.** Hybrid p95 is 25.8 ms against 23.0 ms before (12.5% slower). Claim 5 is about repeat questions only.
 - **Memory went up.** The process grew by 214 MB with hybrid search and all 102 contracts loaded, against 5 MB before. int8 needs less than fp32 (301 MB).
 - **Imports are slower.** 20 contracts took 33.8 s with embeddings, against 21.5 s.
-- **Half the context is not free.** Hybrid at 10,000 characters scores 0.9 points below the old retriever at 20,000 (interval -2.7 to 1.0) and 2.3 below on whole clauses (interval -4.2 to -0.3).
+- **Half the context is not free.** Hybrid at 10,000 characters scores 0.8 points below the old retriever at 20,000 (interval -2.6 to 1.1) and 2.2 below on whole clauses (interval -4.2 to -0.3).
 - **Trained rerankers gave no clear gain.** Boosted trees were within 1 point of rank fusion on hit rate, ahead by up to 2.0 points on whole clauses, and had a lower hit rate on clause types they had not seen (`experiments_dev.json`).
 - **Retrieval scores cannot decide abstention.** At a threshold keeping 94.3% of answerable questions, only 32.5% of absent-clause questions were declined (`abstention.json`).
 - **The frozen version sent slightly less text under the 20,000 cap** (median 17,748 characters against 19,981), because it hit a passage limit and sent overlapping text. Part of claim 1 is that the new version fills its budget.

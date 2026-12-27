@@ -461,7 +461,7 @@ def export(request:Request):
 
 class Question(BaseModel):
     question:str=Field(min_length=2,max_length=1000)
-    mode:Literal['auto','ai','evidence']='auto'
+    mode:Literal['auto','ai','evidence','each']='auto'
     agreement_ids:list[str]=Field(default_factory=list,max_length=20)
 
 @app.get('/api/qa/status')
